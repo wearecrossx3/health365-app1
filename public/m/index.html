@@ -1468,7 +1468,8 @@ function renderAccount(){
    `<h1 class="q">Welcome back</h1><p class="sub">Log in with your Health365 email — the same one you use on the website.</p>
     <p class="lbl" style="margin-top:24px">Email</p><input class="field" id="aEmail" type="email" autocomplete="email" placeholder="you@example.com" value="${esc(S.email)}">
     <p class="lbl">Password</p><input class="field" id="aPass" type="password" autocomplete="current-password" placeholder="Your password">
-    <p class="err" id="aErr"></p><button class="link" style="text-align:left;padding-top:4px" onclick="openExt(BASE+'/forgot-password?email='+encodeURIComponent(($('#aEmail').value||'').trim()))">Forgot password?</button>${gBtn()}`;
+    <p class="err" id="aErr"></p><button class="link" style="text-align:left;padding-top:4px" onclick="openExt(BASE+'/forgot-password?email='+encodeURIComponent(($('#aEmail').value||'').trim()))">Forgot password?</button>${gBtn()}
+    <button class="link dtlink" style="margin-top:14px;width:100%" onclick="DT_MODE=true;authMode='login';renderAccount()">🩺 I'm a dietitian</button>`;
   $('#bAcc').textContent=su?'Create account':'Log in';
   $('#accSwitch').textContent=su?'Already have an account? Log in':'New here? Create an account';
   $('#accSkip').style.display=su&&S.goal?'block':'none';
@@ -1512,7 +1513,13 @@ async function openPortal(){
   try{if(hasA()&&typeof Android.openPortal==='function'){Android.openPortal(r.data.url);return}}catch(e){}
   location.href=r.data.url}
 window.__portalClosed=function(why){
-  if(why==='logout'){S.role='';S.token='';S.user=null;save();try{syncAuth()}catch(e){}DT_MODE=true;authMode='login';go('account');toast('Logged out of the dietitian portal')}};
+  let sw=false;try{sw=localStorage.getItem('h365dtsw')==='1';localStorage.removeItem('h365dtsw')}catch(e){}
+  if(sw)return; // we closed the portal ourselves after a normal sign-in
+  if(why==='logout'){S.role='';S.token='';S.user=null;save();try{syncAuth()}catch(e){}DT_MODE=false;authMode='login';go('account');toast('Logged out of the dietitian portal')}};
+// Normal (client) sign-in: leave dietitian mode, and end a saved portal session on this phone
+// so the app stops opening the dietitian portal on every start.
+function leaveDt(){S.role='';DT_MODE=false;save();try{localStorage.removeItem('h365dtg')}catch(e){}
+  try{if(hasA()&&typeof Android.dtOpen==='function'&&Android.dtOpen()&&typeof Android.openPortal==='function'){localStorage.setItem('h365dtsw','1');Android.openPortal(BASE+'/api/auth/portal-exit')}}catch(e){}}
 setTimeout(function(){try{if(S.role==='dt'&&S.token&&!(hasA()&&typeof Android.dtOpen==='function'&&Android.dtOpen()))openPortal()}catch(e){}},600);
 
 async function submitAuth(){
@@ -1526,7 +1533,7 @@ async function submitAuth(){
   const r=su?await api('/auth/signup',{method:'POST',auth:false,body:{name:(S.name+' '+S.last).trim()||email.split('@')[0],email,phone,password:pass,ref:($('#aRef')&&$('#aRef').value||'').trim()}}):await api('/auth/login',{method:'POST',auth:false,body:{email,password:pass}});
   busy(b,false,su?'Create account':'Log in');
   if(!r.ok){if(r.data.code==='exists'){authMode='login';renderAccount();$('#aEmail').value=email;$('#aErr').textContent='You already have an account — please log in.';return}err.textContent=r.data.error||'Something went wrong — please try again.';return}
-  S.token=r.data.token;S.user=r.data.user;S.email=email;if(phone)S.phone=phone;save();
+  S.token=r.data.token;S.user=r.data.user;S.email=email;if(phone)S.phone=phone;save();leaveDt();
   if(su){if(r.data.referredBy)setTimeout(()=>toast(tr('Invite code added — you and {0} both get a free 7-day plan 🎁').replace('{0}',r.data.referredBy)),1500);finishOnboarding();return}
   await afterLogin(email,b);
 }
@@ -2580,6 +2587,7 @@ async function googleDone(o){const p=o.slice(6);if(p.startsWith('error')){toast(
   S.token=r.data.token;S.user=r.data.user;S.email=r.data.user.email;if(r.data.user.phone&&!S.phone)S.phone=r.data.user.phone;save();
   let dtg=false;try{dtg=localStorage.getItem('h365dtg')==='1'}catch(e){}
   if(DT_MODE||dtg){DT_MODE=true;S.role='dt';save();try{syncAuth()}catch(e){}openPortal();return}
+  leaveDt();
   if(cur!=='account'){authMode='login';go('account')}
   await afterLogin(S.email,$('#bAcc'))}
 
