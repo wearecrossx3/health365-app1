@@ -1025,7 +1025,8 @@ const PLAY_PKG = "com.frontpagestudios.health365";
 export async function getPlayVersion(): Promise<string> {
   let cached: { v: string; at: number } | null = null;
   try { cached = await getJSON<{ v: string; at: number }>(PLAY_VER_KEY); } catch { cached = null; }
-  if (cached && Date.now() - cached.at < 3 * 3600 * 1000) return cached.v || "";
+  // a found version is kept 3 hours; a failed lookup is retried after 10 minutes
+  if (cached && Date.now() - cached.at < (cached.v ? 3 * 3600 * 1000 : 10 * 60 * 1000)) return cached.v || "";
   try {
     const ctl = new AbortController();
     const t = setTimeout(() => ctl.abort(), 6000);
@@ -1037,6 +1038,7 @@ export async function getPlayVersion(): Promise<string> {
     clearTimeout(t);
     const html = r.ok ? await r.text() : "";
     const m = html.match(/\[\[\["(\d+(?:\.\d+){1,3})"\]\]/);
+    if (!m) console.warn("Play version not found", r.status, html.length);
     const v = m ? m[1] : cached?.v || "";
     await setJSON(PLAY_VER_KEY, { v, at: Date.now() });
     return v;
