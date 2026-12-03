@@ -672,7 +672,7 @@ h1.q{font-weight:600;letter-spacing:-.2px}
 #tour .thole{position:absolute;box-shadow:0 0 0 9999px rgba(10,16,17,.72);transition:all .35s cubic-bezier(.2,.9,.3,1);pointer-events:none;border:2px solid rgba(203,219,61,.9)}
 #tour .tcardx{position:absolute;left:20px;right:20px;background:var(--card);color:var(--ink);border-radius:24px;padding:18px 18px 14px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
 #tour .tcardx.in{animation:wowUp .35s both}
-#tour .tcardx .e3d{position:absolute;right:16px;top:-26px;width:56px;height:56px}
+#tour .tcardx .e3d{position:absolute;right:16px;top:-26px;width:52px;height:52px}
 #tour .tcardx small{font-size:12px;color:var(--mute);font-weight:600}
 #tour .tcardx b{display:block;font:600 19px 'Fredoka',sans-serif;margin-top:4px}
 #tour .tcardx p{font-size:14px;line-height:1.5;color:var(--ink2);margin-top:6px}
@@ -1050,6 +1050,12 @@ h1.q{font-size:28px;margin-top:14px}
 #track .sfab{bottom:calc(96px + var(--sb))}
 .abv{cursor:text}.abst b em{font:600 13px 'Inter',sans-serif;color:var(--mute);font-style:normal}
 .abin{width:90px;font:700 22px 'Fredoka',sans-serif;border:0;border-bottom:2px solid var(--g);background:none;color:var(--ink);outline:none;padding:0}
+.dth{display:flex;flex-direction:column;align-items:center;text-align:center}
+.dthic{width:96px;height:96px;border-radius:48px;background:var(--mint);display:flex;align-items:center;justify-content:center;font-size:44px;margin-top:48px}
+.dth h2{font:700 26px 'Fredoka',sans-serif;margin-top:16px}.dth .sub{margin-top:6px}
+#dthome:after{content:'';position:absolute;left:0;right:0;top:0;height:var(--st);background:var(--bg);z-index:6}
+#tour .thole{border-color:var(--g)}
+.meal .tx .mk{display:inline-block;margin-top:6px;padding:3px 9px;border-radius:99px;background:var(--gs);color:var(--g);font-size:11.5px;font-weight:700}
 </style>
 <script>
 /* ---------- languages: English text in the app is swapped for the chosen language as it appears ---------- */
@@ -1104,7 +1110,7 @@ if(I18)new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='cha
     <p class="sub">Pick a starting point — your plan adapts around it.</p>
     <div id="goalList" style="padding-bottom:12px"></div>
   </div>
-  <div class="foot"><button class="btn" id="bGoal" disabled onclick="go(S.editing?'name':'about')">Continue</button></div>
+  <div class="foot"><button class="btn" id="bGoal" disabled onclick="go('about')">Continue</button></div>
 </section>
 
 <section class="screen" id="about">
@@ -1248,6 +1254,17 @@ if(I18)new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='cha
   </div>
 </section>
 
+<section class="screen" id="dthome">
+  <div class="scroll pad dth">
+    <svg class="logo tlogo" viewBox="0 0 378.55 74.13" data-logo="dark" style="margin:calc(24px + var(--st)) auto 0"></svg>
+    <span class="dthic">🩺</span>
+    <h2 id="dthName">Dietitian portal</h2>
+    <p class="sub" id="dthSub">You're signed in as a dietitian on this phone.</p>
+    <button class="btn" style="margin-top:22px" onclick="openPortal()">Open my portal</button>
+    <button class="btn ghost" style="margin-top:10px" onclick="dtUseClient()">Use Health365 as a client</button>
+    <button class="link" style="margin-top:14px;color:var(--red)" onclick="dtLogout()">Log out</button>
+  </div>
+</section>
 <section class="screen" id="ready">
   <div class="scroll pad rdy">
     <span class="rdyok"><i>__CHECKW__</i></span>
@@ -1340,7 +1357,7 @@ if(I18)new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='cha
 
 <section class="screen" id="plan">
   <div class="scroll" id="planScroll">
-    <div class="pad" style="padding-top:calc(22px + var(--st))">
+    <div class="pad">
       <div class="ctop"><button class="cbtn" onclick="sharePlan()" aria-label="Share"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg></button><div class="ct"><small id="planSub"></small><b>My plan</b></div><button class="cbtn" onclick="downloadPlan()" aria-label="Download PDF"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button></div>
       <div class="stats" id="planStats"></div>
       <div class="plangs" id="planLang" data-notr></div>
@@ -1864,7 +1881,7 @@ async function submitDtAuth(){
   busy(b,false,su?'Create account':'Log in');
   if(!r.ok){if(r.data.code==='exists'){authMode='login';renderAccount();$('#aEmail').value=email;$('#aErr').textContent='You already have an account — please log in.';return}err.textContent=r.data.error||'Something went wrong — please try again.';return}
   S.token=r.data.token;S.user=r.data.user;S.email=email;if(phone)S.phone=phone;S.role='dt';save();try{syncAuth()}catch(e){}
-  openPortal()}
+  dtHome();openPortal()}
 async function openPortal(){
   if(!S.token){DT_MODE=true;authMode='login';go('account');return}
   busyOv(true,'Opening your dietitian portal…');
@@ -1875,13 +1892,18 @@ async function openPortal(){
 window.__portalClosed=function(why){
   let sw=false;try{sw=localStorage.getItem('h365dtsw')==='1';localStorage.removeItem('h365dtsw')}catch(e){}
   if(sw)return; // we closed the portal ourselves after a normal sign-in
-  if(why!=='logout'&&S.role==='dt'){try{if(hasA()&&typeof Android.exit==='function'){Android.exit();return}}catch(e){}}
+  if(why!=='logout'&&S.role==='dt'&&S.token){dtHome();return}
   if(why==='logout'){S.role='';S.token='';S.user=null;save();try{syncAuth()}catch(e){}DT_MODE=false;authMode='login';go('account');toast('Logged out of the dietitian portal')}};
 // Normal (client) sign-in: leave dietitian mode, and end a saved portal session on this phone
 // so the app stops opening the dietitian portal on every start.
+
+// Signed in as a dietitian: the app opens the portal; this screen is what's under it.
+function dtHome(){const n=(S.user&&S.user.name)||'';$('#dthName').textContent=n?('Hi, '+n.split(' ')[0]):tr('Dietitian portal');reset('dthome')}
+function dtUseClient(){leaveDt();S.token='';S.user=null;save();try{syncAuth()}catch(e){}DT_MODE=false;authMode='login';reset(S.onboarded&&S.plan?'home':'intro');if(!(S.onboarded&&S.plan))go('account');toast(tr('Log in with your client account'))}
+function dtLogout(){leaveDt();S.token='';S.user=null;save();try{syncAuth()}catch(e){}DT_MODE=false;reset('intro');toast(tr('Logged out'))}
 function leaveDt(){S.role='';DT_MODE=false;save();try{localStorage.removeItem('h365dtg')}catch(e){}
   try{if(hasA()&&typeof Android.dtOpen==='function'&&Android.dtOpen()&&typeof Android.openPortal==='function'){localStorage.setItem('h365dtsw','1');Android.openPortal(WEBSITE+'/api/auth/portal-exit')}}catch(e){}}
-setTimeout(function(){try{if(S.role==='dt'&&S.token&&!(hasA()&&typeof Android.dtOpen==='function'&&Android.dtOpen()))openPortal()}catch(e){}},600);
+setTimeout(function(){try{if(S.role==='dt'&&S.token){if(!(hasA()&&typeof Android.dtOpen==='function'&&Android.dtOpen()))openPortal()}}catch(e){}},600);
 
 async function submitAuth(){
   if(DT_MODE){submitDtAuth();return}
@@ -2107,7 +2129,7 @@ function renderPlan(){
     const btns=`${p.tpl||p.dt||exp?'':`<button class="sw" onclick="openSwap(${k})" aria-label="Swap">${I.swap}</button>`}${isT?`<button class="chk${done.includes(si)?' on':''}" onclick="toggleMeal(${si})">${I.check}</button>`:''}`;
     if(m.it)return `<div class="meal mi${isT&&nmS===si?' now':''}${isT&&done.includes(si)?' dn':''}"><div class="mh"><span class="mico">${E(SLOTICO[si])}</span><div class="mt"><small>${s[1]} · ${s[2]}</small><b>${m.k} kcal</b></div>${btns}</div><div class="items">${m.it.map(x=>`<div><span>${esc(PT(x[0]))}</span><span>${esc(PT(x[1]))} · ${x[2]} kcal</span></div>`).join('')}</div>${m.n?`<em class="swi" style="white-space:pre-line">${S.plan&&S.plan.dt?'📝 Note':tr('Swap idea')}: ${esc(PT(m.n))}</em>`:''}</div>`;
     const body=`<p>${esc(PT(fix(m.t,p)))}</p>${m.p?`<small style="font-weight:600">${esc(PT(m.p))}</small>`:''}`;
-    return `<div class="meal${isT&&nmS===si?' now':''}${isT&&done.includes(si)?' dn':''}"><span class="mico">${E(SLOTICO[si])}</span><div class="tx"><small>${s[1]} · ${s[2]} · ${esc(mealKcal(p,m,si))}</small>${body}${m.n?`<em style="white-space:pre-line">${S.plan&&S.plan.dt?'📝 Note':tr(m.it?'Swap idea':'Tip')}: ${esc(PT(m.n))}</em>`:''}</div>${p.tpl||p.dt||exp?'':`<button class="sw" onclick="openSwap(${k})" aria-label="Swap">${I.swap}</button>`}${isT?`<button class="chk${done.includes(si)?' on':''}" onclick="toggleMeal(${si})">${I.check}</button>`:''}</div>`}).join('');
+    return `<div class="meal${isT&&nmS===si?' now':''}${isT&&done.includes(si)?' dn':''}"><span class="mico">${E(SLOTICO[si])}</span><div class="tx"><small>${s[1]} · ${s[2]}</small>${body}<span class="mk">${esc(mealKcal(p,m,si))}</span>${m.n?`<em style="white-space:pre-line">${S.plan&&S.plan.dt?'📝 Note':tr(m.it?'Swap idea':'Tip')}: ${esc(PT(m.n))}</em>`:''}</div>${p.tpl||p.dt||exp?'':`<button class="sw" onclick="openSwap(${k})" aria-label="Swap">${I.swap}</button>`}${isT?`<button class="chk${done.includes(si)?' on':''}" onclick="toggleMeal(${si})">${I.check}</button>`:''}</div>`}).join('');
   let t='';
   if((p.genTips||[]).length)t+=`<div class="tipbox"><h4><i style="background:${C.g}"></i>Tips for this plan</h4><ul class="dv">${p.genTips.map(v=>`<li>${esc(PT(v))}</li>`).join('')}</ul></div>`;
   if(p.cs.includes('oncology'))t+=`<div class="warn"><b>Medical supervision needed.</b> Cancer care nutrition must be guided by your oncologist. Our dietitian can personalise this for you.</div>`;
@@ -2376,7 +2398,7 @@ function avFromFile(inp){const f=inp.files&&inp.files[0];if(!f)return;const url=
   im.onerror=()=>{URL.revokeObjectURL(url);toast('Couldn’t open that photo')};im.src=url}
 function langName(){const l=LANGS.find(x=>x[0]===LANG);return l?l[1]:'English'}
 function setLang(code){if(code===LANG){closeSheet();return}try{localStorage.setItem('h365lang',code)}catch(e){}S.lang=code;save();FX.pop();setTimeout(()=>location.reload(),150)}
-function editFrom(id){closeSheet();S.editing=true;save();go(id)}
+function editFrom(id){closeSheet();S.editing=true;save();go(id==='name'||id==='weight'||id==='height'||id==='sex'||id==='dob'?'about':id)}
 
 /* ---------- reminders & notifications (no Firebase) ---------- */
 const REM_DEF={on:false,meals:true,water:true,weigh:true,appts:true,news:true,nudges:true};
@@ -2845,9 +2867,9 @@ function scanAdd(){const sel=SC.items.filter(x=>x.on);if(!sel.length){toast('Sel
 
 /* ---------- app tour (first open after install / update, and Profile → App tour) ---------- */
 const TOUR=[
- ['#hero','Your day at a glance','Calories left for today, plus protein, carbs and fat. Tap the card to open your calorie counter.','fire'],
- ['#tiles','Water, meals, streak & weight','Tap + to add a glass of water, − if you added one by mistake. Tap Weight to log it.','water'],
- ['#upCard','Up next','Your next meal from the plan. Tick it when you eat — it counts towards today’s calories.','bento'],
+ ['#hero','Your day at a glance','Calories left for today and how much you have eaten. Tap the card to open your calorie counter.','fire'],
+ ['#tiles','Water & protein','Tap + to add a glass of water, − if you added one by mistake. Protein fills up as you log food.','water'],
+ ['#upCard','Your next meals','Meals from your plan for today. Tap + when you eat one — it counts towards today’s calories.','bento'],
  ['.screen.on .nav [data-tab=plan]','Your diet plan','Your full plan for the week — every meal with portions and calories, and swap ideas.','salad'],
  ['.screen.on .nav .fab','Track & scan','Log anything you eat — search Indian foods and dishes, or scan your plate with the camera.','camera'],
  ['.screen.on .nav [data-tab=consult]','Talk to a dietitian','Book a 1:1 consultation. Plans from your dietitian appear right in the app.','stetho'],
@@ -2861,7 +2883,7 @@ function tourStep(){const o=$('#tour');if(!o)return;
   const [sel,t,x,ic]=TOUR[tourI],el=document.querySelector(sel);if(!el){tourI++;tourStep();return}
   el.scrollIntoView({block:'center',behavior:'smooth'});
   setTimeout(()=>{const r=el.getBoundingClientRect(),a=$('#app').getBoundingClientRect(),pad=8,h=o.querySelector('.thole'),c=o.querySelector('.tcardx');
-    h.style.cssText=`left:${r.left-a.left-pad}px;top:${r.top-a.top-pad}px;width:${r.width+pad*2}px;height:${r.height+pad*2}px;border-radius:${Math.min(28,r.height/2+pad)}px`;
+    const place=()=>{const r=el.getBoundingClientRect(),L=Math.max(6,r.left-a.left-pad),R=Math.min(a.width-6,r.right-a.left+pad);h.style.cssText=`left:${L}px;top:${r.top-a.top-pad}px;width:${R-L}px;height:${r.height+pad*2}px;border-radius:${Math.min(30,r.height/2+pad)}px`};place();setTimeout(place,450);
     c.innerHTML=`${E(ic,'float')}<small>${tourI+1} of ${TOUR.length}</small><b>${t}</b><p>${x}</p><div class="tbtns"><button class="tskip" onclick="tourEnd()">Skip</button><button class="btn sm" onclick="tourI++;FX.tick();tourStep()">${tourI===TOUR.length-1?'Done':'Next'}</button></div>`;
     const below=r.top-a.top+r.height/2<a.height/2;c.style.top=below?(r.bottom-a.top+pad+14)+'px':'auto';c.style.bottom=below?'auto':(a.bottom-r.top+pad+14)+'px';
     c.classList.remove('in');void c.offsetWidth;c.classList.add('in')},380)}
@@ -2961,7 +2983,7 @@ async function googleDone(o){const p=o.slice(6);if(p.startsWith('error')){toast(
   if(!r.ok){toast(r.data.error||'Google sign-in didn’t work — please try again.');return}
   S.token=r.data.token;S.user=r.data.user;S.email=r.data.user.email;if(r.data.user.phone&&!S.phone)S.phone=r.data.user.phone;save();
   let dtg=false;try{dtg=localStorage.getItem('h365dtg')==='1'}catch(e){}
-  if(DT_MODE||dtg){DT_MODE=true;S.role='dt';save();try{syncAuth()}catch(e){}openPortal();return}
+  if(DT_MODE||dtg){DT_MODE=true;S.role='dt';save();try{syncAuth()}catch(e){}dtHome();openPortal();return}
   leaveDt();
   if(cur!=='account'){authMode='login';go('account')}
   await afterLogin(S.email,$('#bAcc'))}
@@ -2979,7 +3001,7 @@ if(S.plan&&S.free7Used===undefined){S.free7Used=true;if(!S.plan.dt)S.plan.made=d
 normTrack();
 reset('splash');
 refreshRemote();loadFoods();
-setTimeout(()=>{S.onboarded&&S.plan?reset('home'):reset('intro');syncMe();syncNotif();__widgetSync();
+setTimeout(()=>{S.role==='dt'&&S.token?dtHome():S.onboarded&&S.plan?reset('home'):reset('intro');syncMe();syncNotif();__widgetSync();
   try{if(hasA()&&typeof Android.takeOpen==='function'){const o=Android.takeOpen();if(o&&(o.startsWith('gauth:')||(S.onboarded&&S.plan)))setTimeout(()=>__openFrom(o),300)}}catch(e){}
   if(S.onboarded&&S.plan){checkBadges(true);setTimeout(maybeAutoPopup,3200)}
   setTimeout(()=>{api('/ping',{method:'POST',body:{did:did(),version:appVer()}});nativeCrash()},2500)},1700);
