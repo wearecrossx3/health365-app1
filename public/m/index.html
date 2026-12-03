@@ -853,7 +853,7 @@ h1.q{color:var(--ink);font-weight:700;letter-spacing:-.5px}
 .menu .mi{border-radius:20px}
 /* sheets */
 .sheet h3{color:var(--ink)}
-.toast{border-radius:20px}
+.toast{border-radius:20px;top:calc(16px + var(--st));bottom:auto;transform:translate(-50%,-20px);width:max-content;max-width:calc(100% - 40px);text-align:center}
 .scanbtn{background:linear-gradient(120deg,#1E2B31,#2E4A3E)}
 .thm i:after{background:#46B276}
 #build{background:var(--bg);color:var(--ink)}
@@ -990,12 +990,12 @@ h1.q{color:var(--ink);font-weight:700;letter-spacing:-.5px}
 .shp.gi{background:var(--bg)!important;border-radius:26px}
 .gcard.sel .shp.gi{background:var(--card)!important}
 .shp.gi .e3d{width:32px;height:32px}
-.topbar{padding:0 20px}.pad{padding:0 20px}.foot{padding:12px 20px calc(24px + var(--sb))}
+.pad{padding:0 20px}.foot{padding:12px 20px calc(24px + var(--sb))}
 .dtlink{color:var(--mute);opacity:1}#intro .dtlink{color:var(--cream);opacity:.85}
 /* --- 2.2.2 onboarding + account --- */
 .steps{display:flex;gap:5px;position:absolute;left:50%;transform:translateX(-50%)}
 .steps i{width:22px;height:6px;border-radius:3px;background:var(--line)}.steps i.on{background:var(--ink)}
-.topbar{position:relative;display:flex;align-items:center;justify-content:space-between;min-height:62px}
+.topbar{position:relative;display:flex;align-items:center;justify-content:space-between;height:auto;min-height:calc(62px + var(--st));padding:calc(10px + var(--st)) 20px 4px;flex-shrink:0}
 .screen .prog{display:none}
 h1.q{font-size:28px;margin-top:14px}
 .abst{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:20px;padding:12px 12px 12px 16px;margin-top:10px}
@@ -1018,6 +1018,30 @@ h1.q{font-size:28px;margin-top:14px}
 .accHero h1.q{margin-top:8px}.accHero .sub{margin-top:4px}
 .fgt{display:block;margin-left:auto;padding:6px 0;color:var(--g)!important;font-weight:700;text-align:right}
 .dtchip{display:flex;align-items:center;gap:6px;margin:18px auto 0;padding:8px 14px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-size:13px;font-weight:700;color:var(--ink)}
+/* --- 2.2.3 ready screen, status band --- */
+.rdy{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:calc(28px + var(--st))!important}
+.rdyok{width:88px;height:88px;border-radius:44px;background:var(--mint);display:flex;align-items:center;justify-content:center}
+.rdyok i{width:58px;height:58px;border-radius:29px;background:var(--g);display:flex;align-items:center;justify-content:center}
+.rdyok i svg{width:26px;height:26px;stroke:#fff}
+.rdyok.dt i{background:var(--ink)}
+.rdyk{margin-top:14px;font-size:13px;font-weight:700;color:var(--g)}
+#ready h2{font:700 27px 'Fredoka',sans-serif;letter-spacing:-.4px;line-height:1.15;margin-top:4px}
+#ready .sub{margin-top:6px;font-size:13.5px}
+.rdyst{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;margin-top:16px}
+.rdyst div{background:var(--card);border-radius:20px;padding:12px 6px;display:flex;flex-direction:column;align-items:center}
+.rdyst b{font:700 20px 'Fredoka',sans-serif}.rdyst small{font-size:11.5px;color:var(--mute);font-weight:600}
+.rdyday{width:100%;background:var(--card);border-radius:24px;padding:6px 16px;margin:10px 0 16px;text-align:left}
+.rdyday:empty{display:none}
+.rdyday h4{font:700 15px 'Fredoka',sans-serif;padding:10px 0 4px}
+.rdm{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.rdm:nth-of-type(1){border-top:0}
+.rdm .mico{width:42px;height:42px}.rdm .mico .e3d{width:26px;height:26px}
+.rdm div{flex:1;min-width:0;display:flex;flex-direction:column}
+.rdm small{font-size:11.5px;color:var(--mute);font-weight:600}
+.rdm b{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rdm em{font-style:normal;font-size:13px;font-weight:700;color:var(--mute)}
+#home .scroll,#plan .scroll,#track .scroll,#consult .scroll,#profile .scroll{padding-bottom:28px}
+#home:after,#plan:after,#track:after,#consult:after,#profile:after,#account:after,#ready:after{content:'';position:absolute;left:0;right:0;top:0;height:var(--st);background:var(--bg);z-index:6;pointer-events:none}
 </style>
 <script>
 /* ---------- languages: English text in the app is swapped for the chosen language as it appears ---------- */
@@ -1217,10 +1241,14 @@ if(I18)new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='cha
 </section>
 
 <section class="screen" id="ready">
-  <div class="topbar"><span></span></div>
-  <div class="pad hero-t" style="padding-top:20px"><small id="readyKick">You're all set!</small><h2 id="readyH">Your plan is<br>ready <img src="img/confetti.png" alt="" style="display:inline;width:40px;vertical-align:-4px"></h2>
-    <p class="sub" id="readySub" style="margin-top:14px;font-size:15.5px"></p><div class="kbadge"><span id="kCount">0</span><small>kcal / day</small></div></div>
-  <div style="flex:1;display:flex;align-items:flex-end;justify-content:center;padding:0 30px 16px"><img class="wimg" src="img/ill_plan.png" alt="" style="width:76%"></div>
+  <div class="scroll pad rdy">
+    <span class="rdyok"><i>__CHECKW__</i></span>
+    <small id="readyKick" class="rdyk"></small>
+    <h2 id="readyH"></h2>
+    <p class="sub" id="readySub"></p>
+    <div class="rdyst" id="readyStats"></div>
+    <div class="rdyday" id="readyDay"></div>
+  </div>
   <div class="foot">
     <button class="btn" id="readyBtn" onclick="if(needsDt()){reset('home');setTimeout(()=>chooseDt(dtReason()),60)}else{reset('home');setTimeout(()=>go('plan'),60)}">View my plan</button>
     <button class="btn ghost" style="margin-top:10px" onclick="reset('home')">Go to dashboard</button>
@@ -1567,7 +1595,7 @@ function logoSVG(el){const v=el.dataset.logo;el.innerHTML=LOGO_L+(v==='dark'?`<g
 $$('[data-logo]').forEach(logoSVG);
 $$('.stepc').forEach(el=>{const m=el.textContent.match(/(\d+)\s*\/\s*(\d+)/);if(!m)return;const a=+m[1],b=+m[2];el.className='steps';el.setAttribute('aria-label',`Step ${a} of ${b}`);el.innerHTML=Array.from({length:b},(_,i)=>`<i class="${i<a?'on':''}"></i>`).join('')});
 const NAV=`<nav class="nav"><button data-tab="home" onclick="tab('home')">${I.home}Home</button><button data-tab="plan" onclick="tab('plan')">${I.plan}Plan</button><button class="fab" data-tab="track" onclick="tab('track')" aria-label="Calorie counter">${I.track}Track</button><button data-tab="consult" onclick="tab('consult')">${I.consult}Consult</button><button data-tab="profile" onclick="tab('profile')">${I.user}Profile</button></nav>`;
-(function(){const a=$('#app');a.innerHTML=a.innerHTML.replaceAll('__BACK__',I.back).replaceAll('__SHIELD__',I.shield).replace('__FEMALE__',I.female).replace('__MALE__',I.male).replaceAll('__NAV__',NAV).replace('__CHAT__',I.chat).replace('__DL__',I.dl).replace('__SEARCH__',I.search)})();
+(function(){const a=$('#app');a.innerHTML=a.innerHTML.replaceAll('__BACK__',I.back).replaceAll('__SHIELD__',I.shield).replaceAll('__CHECKW__',I.check).replace('__FEMALE__',I.female).replace('__MALE__',I.male).replaceAll('__NAV__',NAV).replace('__CHAT__',I.chat).replace('__DL__',I.dl).replace('__SEARCH__',I.search)})();
 
 /* ---------- sound, haptics, confetti ---------- */
 const AP=()=>R.app||{};
@@ -2013,9 +2041,17 @@ const ENTER={
  dob:()=>{$('#dM').value=S.dob.m;$('#dD').value=S.dob.d;$('#dY').value=S.dob.y;setDob()},
  activity:()=>{if(S.activity)pickAct(S.activity)},
  cond:renderConds,food:renderFood,account:renderAccount,build:runBuild,
- ready:()=>{const p=S.plan;const nd=needsDt();$('#readyKick').textContent=tr(nd?'Almost there':'You’re all set!');$('#readyH').innerHTML=nd?tr('Talk to a dietitian')+' 🩺':tr('Your plan is')+'<br>'+tr('ready')+' <img src="img/confetti.png" alt="" style="display:inline;width:40px;vertical-align:-4px">';$('#readyBtn').textContent=tr(nd?'Book a consultation':'View my plan');$('#ready .kbadge').style.display=nd?'none':'';
-  if(nd){$('#readySub').textContent=tr('A dietitian builds your plan around your reports and medicines. Book a 1:1 consultation — your plan will appear here.');return}
-  $('#kCount').textContent='0';setTimeout(()=>{celebrate(true);countUp($('#kCount'),p.kcal)},280);$('#readySub').textContent=p.len===1?`Today’s free plan · ${p.kcal.toLocaleString('en-IN')} kcal, built for your kitchen.`:p.tpl?`Prepared by the Health365 team for ${p.tpl.label} · ${p.kcal.toLocaleString('en-IN')} kcal a day.`:`${GOALTXT[p.goal]} · ${p.kcal.toLocaleString('en-IN')} kcal and ${p.protein} g protein a day, built for your kitchen.`},
+ ready:()=>{const p=S.plan;const nd=needsDt();const nm=(S.name||'').trim();
+  $('#readyKick').textContent=tr(nd?'Almost there':'You’re all set!');
+  $('#readyH').textContent=nd?tr('Talk to a dietitian'):tr('Your plan is ready')+(nm?', '+nm:'');
+  $('#readyBtn').textContent=tr(nd?'Book a consultation':'View my plan');
+  $('.rdyok').classList.toggle('dt',nd);
+  if(nd){$('#readySub').textContent=tr('A dietitian builds your plan around your reports and medicines. Book a 1:1 consultation — your plan will appear here.');$('#readyStats').innerHTML='';$('#readyDay').innerHTML='';return}
+  $('#readySub').textContent=[p.kcal.toLocaleString('en-IN')+' kcal '+tr('a day'),(PREF.find(x=>x[0]===S.pref)||[,''])[1],p.len===1?tr('Today’s free plan'):p.dt?tr('From')+' '+p.dt.by:''].filter(Boolean).join(' · ');
+  $('#readyStats').innerHTML=[[p.kcal.toLocaleString('en-IN'),tr('kcal / day')],[p.protein+' g',tr('protein')],[p.water+' L',tr('water')]].map(x=>`<div><b>${x[0]}</b><small>${x[1]}</small></div>`).join('');
+  try{const d=p.days[0]||[];const rows=p.slotIdx.map((si,k)=>[si,d[k]]).filter(x=>x[1]&&[1,3,5].includes(x[0])).slice(0,3);
+    $('#readyDay').innerHTML=rows.length?`<h4>${tr('Day 1 preview')}</h4>`+rows.map(([si,m])=>`<div class="rdm"><span class="mico">${E(SLOTICO[si])}</span><div><small>${tr(SLOTS[si][1])}</small><b>${esc(PT(m.it?m.it.map(x=>x[0]).join(' + '):fix(m.t,p)))}</b></div><em>${m.k||String(mealKcal(p,m,si)).replace(/[^\d]/g,'')}</em></div>`).join(''):''}catch(e){$('#readyDay').innerHTML=''}
+  setTimeout(()=>celebrate(true),280)},
  success:()=>setTimeout(()=>celebrate(true),280),
  join:renderJoin,reminders:renderRem,track:renderTrack,scan:resetScan,addfood:()=>{renderAddFood();$('#afScroll').scrollTop=0},blog:renderBlog,post:renderPost,
  chat:renderChat,home:renderHome,plan:renderPlan,consult:renderConsult,profile:renderProfile,book:renderBook,dietitian:renderDietitian
