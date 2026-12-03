@@ -1,5 +1,5 @@
 import { getNotifTones, DEFAULT_TONES } from "@/lib/notifTones";
-import { getSiteContent, listApprovedDietitians, listAllDietTemplates, listPublishedTestimonials, getAppContent, DEFAULT_APP_CONTENT } from "@/lib/kv";
+import { getSiteContent, listApprovedDietitians, listAllDietTemplates, listPublishedTestimonials, getAppContent, DEFAULT_APP_CONTENT, effectiveLatestVersion } from "@/lib/kv";
 import { DIET_TEMPLATE_OPTIONS } from "@/lib/dietConditions";
 import { appJson, appPreflight } from "@/lib/appApi";
 import { listLiveOffers } from "@/lib/offers";
@@ -36,6 +36,7 @@ export async function GET() {
       listPublishedPosts().catch(() => []),
       getFoodOverrides().catch(() => null),
     ]);
+    const latestVersion = await effectiveLatestVersion(appContent.latestVersion || "").catch(() => appContent.latestVersion || "");
     const orig = Number(String(c.premiumOriginalPrice).replace(/[^\d.]/g, "")) || 0;
     const disc = Number(String(c.premiumDiscountedPrice).replace(/[^\d.]/g, "")) || 0;
 
@@ -120,6 +121,7 @@ export async function GET() {
       foodsVersion: `${(foodDb as { version: string }).version}-${foodOv?.updatedAt || "0"}`,
       app: {
         ...appContent,
+        latestVersion,
         notifTones: await getNotifTones().catch(() => DEFAULT_TONES),
         banners: appContent.banners.filter((b) => b.enabled),
         habitCards: appContent.habitCards.filter((h) => h.enabled),

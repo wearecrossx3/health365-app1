@@ -296,8 +296,8 @@ export default function AppContentForm({ initial }: { initial: AppContent }) {
       <div className="panel">
         <h2 style={{ fontSize: "1.1rem", marginBottom: 6 }}>App updates &amp; ratings</h2>
         <p style={{ fontSize: ".85rem", color: "var(--ink-soft)", marginBottom: 14 }}>
-          After a new version is live on Google Play, type its version number here (e.g. 2.0.1). Anyone on an older version sees an
-          &quot;Update available&quot; popup that opens the Play Store. Leave empty to show nothing.
+          Automatic: the app checks which version is live on Google Play (every few hours). Once Google approves a new release, anyone on an
+          older version sees an &quot;Update available&quot; popup that opens the Play Store. You can leave the box below empty.
         </p>
         <div className="adm-cols" style={{ display: "grid", gridTemplateColumns: "180px 1fr", gap: 14 }}>
           <div className="field"><label>Latest version on Play</label>

@@ -1016,3 +1016,44 @@ export async function addAdminEvent(e: AdminEvent): Promise<void> {
 export async function listAdminEvents(): Promise<AdminEvent[]> {
   return (await getJSON<AdminEvent[]>(ADMIN_EVENTS_KEY)) || [];
 }
+
+// ---------- Play Store version (auto update popup) ----------
+// Reads the version that is live on Google Play, so the app's "Update available"
+// popup turns on by itself once Google approves a new release. Cached for 3 hours.
+const PLAY_VER_KEY = "h365:playVersion";
+const PLAY_PKG = "com.frontpagestudios.health365";
+export async function getPlayVersion(): Promise<string> {
+  let cached: { v: string; at: number } | null = null;
+  try { cached = await getJSON<{ v: string; at: number }>(PLAY_VER_KEY); } catch { cached = null; }
+  if (cached && Date.now() - cached.at < 3 * 3600 * 1000) return cached.v || "";
+  try {
+    const ctl = new AbortController();
+    const t = setTimeout(() => ctl.abort(), 6000);
+    const r = await fetch(`https://play.google.com/store/apps/details?id=${PLAY_PKG}&hl=en&gl=IN`, {
+      headers: { "User-Agent": "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/124 Mobile Safari/537.36", "Accept-Language": "en" },
+      signal: ctl.signal,
+      cache: "no-store",
+    });
+    clearTimeout(t);
+    const html = r.ok ? await r.text() : "";
+    const m = html.match(/\[\[\["(\d+(?:\.\d+){1,3})"\]\]/);
+    const v = m ? m[1] : cached?.v || "";
+    await setJSON(PLAY_VER_KEY, { v, at: Date.now() });
+    return v;
+  } catch {
+    if (cached) { try { await setJSON(PLAY_VER_KEY, { v: cached.v, at: Date.now() - 2 * 3600 * 1000 }); } catch {} }
+    return cached?.v || "";
+  }
+}
+const verLt = (a: string, b: string) => {
+  const x = a.split(".").map(Number), y = b.split(".").map(Number);
+  for (let i = 0; i < Math.max(x.length, y.length); i++) { const p = x[i] || 0, q = y[i] || 0; if (p !== q) return p < q; }
+  return false;
+};
+/** The newer of the admin's typed "latest version" and the version live on Play. */
+export async function effectiveLatestVersion(admin: string): Promise<string> {
+  const play = await getPlayVersion().catch(() => "");
+  if (!play) return admin || "";
+  if (!admin) return play;
+  return verLt(admin, play) ? play : admin;
+}
