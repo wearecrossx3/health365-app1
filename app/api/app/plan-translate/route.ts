@@ -29,9 +29,10 @@ async function translate(strings: string[], lang: string): Promise<string[]> {
   const [label, tl, roman] = LANGS[lang];
   if (aiAvailable()) {
     try {
-      const out: string[] = [];
-      for (let s = 0; s < strings.length; s += 200) {
-        const chunk = strings.slice(s, s + 200);
+      const chunks: string[][] = [];
+      for (let s = 0; s < strings.length; s += 60) chunks.push(strings.slice(s, s + 60));
+      // Chunks run side by side, so a long plan takes about as long as a short one.
+      const parts = await Promise.all(chunks.map(async (chunk) => {
         const text = await askAIText(`The strings may be in English, Gujarati, Hindi or another Indian language. Translate parts of an Indian diet plan into ${label} for a client.
 Rules:
 - Translate each string in the JSON array. Return ONLY JSON {"t":[...]} with exactly ${chunk.length} strings in the same order.
@@ -41,8 +42,9 @@ ${JSON.stringify(chunk)}`, { json: true, maxTokens: 8000, timeoutMs: 25000 });
         const m = text.match(/\{[\s\S]*\}/);
         const arr = m ? (JSON.parse(m[0]).t as unknown[]) : null;
         if (!Array.isArray(arr) || arr.length !== chunk.length) throw new Error("bad answer");
-        out.push(...arr.map((x, i) => String(x || chunk[i]).slice(0, 600)));
-      }
+        return arr.map((x, i) => String(x || chunk[i]).slice(0, 600));
+      }));
+      const out: string[] = parts.flat();
       // Any line that came back in the wrong script (or untranslated) goes to Google instead.
       const bad = out.map((x, i) => (wrongScript(x, lang) || (x === strings[i] && INDIC.test(x) && !inScript(x, lang)) ? i : -1)).filter((i) => i >= 0);
       if (bad.length) {
@@ -149,6 +151,10 @@ export async function POST(req: NextRequest) {
       const put = (s: string, v: string) => { t[s] = v; if (v && v !== s) save[h(s)] = v; };
       Object.entries(direct).forEach(([s, v]) => put(s, v));
       rest.forEach((s, i) => put(s, out[i]));
+      // Nothing came back translated (the translator is down): say so, so the app can try again.
+      if (!LANGS[lang][2] && lang !== "en" && rest.length > 3 && rest.filter((s, i) => (!out[i] || out[i] === s) && /[A-Za-z]{3}/.test(s)).length > rest.length * 0.7) {
+        return appJson({ error: "Couldn't translate right now — please try again in a minute." }, 502);
+      }
       if (Object.keys(save).length) await r.hset(cacheKey(lang), save).catch(() => {});
     } catch (e) {
       console.error("app plan-translate failed:", String(e).slice(0, 200));

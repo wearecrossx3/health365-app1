@@ -1042,6 +1042,14 @@ h1.q{font-size:28px;margin-top:14px}
 .rdm em{font-style:normal;font-size:13px;font-weight:700;color:var(--mute)}
 #home .scroll,#plan .scroll,#track .scroll,#consult .scroll,#profile .scroll{padding-bottom:28px}
 #home:after,#plan:after,#track:after,#consult:after,#profile:after,#account:after,#ready:after{content:'';position:absolute;left:0;right:0;top:0;height:var(--st);background:var(--bg);z-index:6;pointer-events:none}
+/* --- 2.2.5 full screen --- */
+#home .nav,#plan .nav,#track .nav,#consult .nav,#profile .nav{position:absolute;left:16px;right:16px;bottom:calc(10px + var(--sb));margin:0;z-index:7}
+#home .scroll,#plan .scroll,#track .scroll,#consult .scroll,#profile .scroll{padding-bottom:calc(108px + var(--sb))!important}
+#home:after,#plan:after,#track:after,#consult:after,#profile:after,#account:after,#ready:after{height:calc(var(--st) + 18px);background:linear-gradient(var(--bg) 0,var(--bg) calc(100% - 18px),rgba(242,244,243,0))}
+[data-theme=dark] #home:after,[data-theme=dark] #plan:after,[data-theme=dark] #track:after,[data-theme=dark] #consult:after,[data-theme=dark] #profile:after,[data-theme=dark] #account:after,[data-theme=dark] #ready:after{background:linear-gradient(var(--bg) 0,var(--bg) calc(100% - 18px),rgba(14,21,22,0))}
+#track .sfab{bottom:calc(96px + var(--sb))}
+.abv{cursor:text}.abst b em{font:600 13px 'Inter',sans-serif;color:var(--mute);font-style:normal}
+.abin{width:90px;font:700 22px 'Fredoka',sans-serif;border:0;border-bottom:2px solid var(--g);background:none;color:var(--ink);outline:none;padding:0}
 </style>
 <script>
 /* ---------- languages: English text in the app is swapped for the chosen language as it appears ---------- */
@@ -1745,18 +1753,23 @@ if(I18)try{const lc=LANG+'-IN',mf=new Intl.DateTimeFormat(lc,{month:'short'}),df
 // ---------- "A little about you" (one screen for name, sex, age, height, weight) ----------
 function abName(v){const p=v.trim().split(/\s+/);S.name=p[0]||'';S.last=p.slice(1).join(' ');abChk()}
 function abChk(){$('#bAbout').disabled=!(S.name.length>=2&&S.sex)}
-function abRow(id,lbl,val,unit,fn){$(id).innerHTML=`<div><small>${tr(lbl)}</small><b>${val}<span>${unit}</span></b></div><button class="wb" data-d="-1" aria-label="Less">−</button><button class="wb dk" data-d="1" aria-label="More">+</button>`;
+function abRow(id,lbl,val,unit,fn,set){$(id).innerHTML=`<div class="abv"><small>${tr(lbl)}</small><b>${val}<span>${unit}</span><em></em></b></div><button class="wb" data-d="-1" aria-label="Less">−</button><button class="wb dk" data-d="1" aria-label="More">+</button>`;
   $$(id+' .wb').forEach(b=>{let t=null,r=null;const step=()=>{fn(+b.dataset.d);abVals()};
     b.onpointerdown=e=>{e.preventDefault();step();t=setTimeout(()=>{r=setInterval(step,90)},420);window.addEventListener('pointerup',stop,{once:true})};
-    const stop=()=>{clearTimeout(t);clearInterval(r)};b.onpointerup=stop;b.onpointerleave=stop;b.onpointercancel=stop})}
-function abVals(){const v={'#abAge':ageOf(),'#abCm':cmOf(),'#abKg':(Math.round(S.kg*2)/2).toFixed(1).replace(/\.0$/,'')};for(const k in v){const b=$(k+' b');if(b)b.firstChild.nodeValue=v[k]}save()}
+    const stop=()=>{clearTimeout(t);clearInterval(r)};b.onpointerup=stop;b.onpointerleave=stop;b.onpointercancel=stop});
+  if(set)$(id+' .abv').onclick=()=>{const bb=$(id+' b');if(bb.querySelector('input'))return;const cur=bb.firstChild.nodeValue;
+    bb.innerHTML=`<input type="number" inputmode="decimal" class="abin" value="${cur}">`;const inp=bb.querySelector('input');inp.focus();inp.select();
+    const done=()=>{const v=parseFloat(inp.value);if(!isNaN(v))set(v);renderAbout(true)};inp.onblur=done;inp.onkeydown=e=>{if(e.key==='Enter')inp.blur()}};
+  abFt()}
+function abFt(){const e=$('#abCm em');if(!e)return;const ti=Math.round(cmOf()/2.54),ft=Math.floor(ti/12),inch=ti%12;e.textContent=` · ${ft}′ ${inch}″`}
+function abVals(){const v={'#abAge':ageOf(),'#abCm':cmOf(),'#abKg':(Math.round(S.kg*2)/2).toFixed(1).replace(/\.0$/,'')};for(const k in v){const b=$(k+' b');if(b&&b.firstChild&&b.firstChild.nodeType===3)b.firstChild.nodeValue=v[k]}abFt();save()}
 function renderAbout(keep){
   if(!keep){$('#abName').value=((S.name||'')+' '+(S.last||'')).trim()}
   $('#abSex').innerHTML=[['F','Female'],['M','Male']].map(x=>`<button class="${S.sex===x[0]?'sel':''}" onclick="S.sex='${x[0]}';renderAbout(true)">${tr(x[1])}</button>`).join('');
   const now=new Date().getFullYear();
-  abRow('#abAge','Age',ageOf(),' '+tr('years'),d=>{const a=Math.max(13,Math.min(90,ageOf()+d));S.dob.y=now-a-((new Date().getMonth()<S.dob.m||(new Date().getMonth()===S.dob.m&&new Date().getDate()<S.dob.d))?1:0)});
-  abRow('#abCm','Height',cmOf(),' cm',d=>{const c=Math.max(120,Math.min(220,cmOf()+d));S.inch=c/2.54});
-  abRow('#abKg','Weight',(Math.round(S.kg*2)/2).toFixed(1).replace(/\.0$/,''),' kg',d=>{S.kg=Math.max(30,Math.min(200,Math.round((S.kg+d*.5)*2)/2))});
+  abRow('#abAge','Age',ageOf(),' '+tr('years'),d=>{const a=Math.max(13,Math.min(90,ageOf()+d));S.dob.y=now-a-((new Date().getMonth()<S.dob.m||(new Date().getMonth()===S.dob.m&&new Date().getDate()<S.dob.d))?1:0)},v=>{const f=d=>{const a=Math.max(13,Math.min(90,ageOf()+d));S.dob.y=now-a-((new Date().getMonth()<S.dob.m||(new Date().getMonth()===S.dob.m&&new Date().getDate()<S.dob.d))?1:0)};f(Math.round(v)-ageOf())});
+  abRow('#abCm','Height',cmOf(),' cm',d=>{const c=Math.max(120,Math.min(220,cmOf()+d));S.inch=c/2.54},v=>{S.inch=Math.max(120,Math.min(220,Math.round(v)))/2.54});
+  abRow('#abKg','Weight',(Math.round(S.kg*2)/2).toFixed(1).replace(/\.0$/,''),' kg',d=>{S.kg=Math.max(30,Math.min(200,Math.round((S.kg+d*.5)*2)/2))},v=>{S.kg=Math.max(30,Math.min(200,Math.round(v*2)/2))});
   abChk();save()}
 function ageOf(){const n=new Date(),b=S.dob;let a=n.getFullYear()-b.y;if(n.getMonth()<b.m||(n.getMonth()===b.m&&n.getDate()<b.d))a--;return a}
 function setDob(){S.dob={m:+$('#dM').value,d:+$('#dD').value,y:+$('#dY').value};const dim=new Date(S.dob.y,S.dob.m+1,0).getDate();if(S.dob.d>dim){S.dob.d=dim;$('#dD').value=dim}$('#age').textContent=`you are ${ageOf()} years old`}
@@ -1862,6 +1875,7 @@ async function openPortal(){
 window.__portalClosed=function(why){
   let sw=false;try{sw=localStorage.getItem('h365dtsw')==='1';localStorage.removeItem('h365dtsw')}catch(e){}
   if(sw)return; // we closed the portal ourselves after a normal sign-in
+  if(why!=='logout'&&S.role==='dt'){try{if(hasA()&&typeof Android.exit==='function'){Android.exit();return}}catch(e){}}
   if(why==='logout'){S.role='';S.token='';S.user=null;save();try{syncAuth()}catch(e){}DT_MODE=false;authMode='login';go('account');toast('Logged out of the dietitian portal')}};
 // Normal (client) sign-in: leave dietitian mode, and end a saved portal session on this phone
 // so the app stops opening the dietitian portal on every start.
@@ -2123,7 +2137,7 @@ function planStrings(p){const a=new Set(),add=x=>{const t=x==null?'':String(x).t
 const PTSKIP={};
 async function ptFetch(l,list){const c=ptLoad(l),sk=PTSKIP[l]||(PTSKIP[l]={}),need=[...new Set(list||planStrings(S.plan))].filter(s=>s&&ptNeeds(l,s)&&!c[s]&&!sk[s]&&!/^[\d\s.,/+·%-]*$/.test(s));if(!need.length)return{ok:true};
   const r=await api('/plan-translate',{method:'POST',body:{lang:l,strings:need.slice(0,600)},auth:false,timeout:60000});
-  if(!r.ok)return{ok:false,error:r.data.error};const t=r.data.t||{};need.forEach(s=>{if(t[s]&&t[s]!==s)c[s]=t[s];else sk[s]=1});try{localStorage.setItem('h365pt2_'+l,JSON.stringify(c))}catch(e){}return{ok:true}}
+  if(!r.ok)return{ok:false,error:r.data.error};const t=r.data.t||{};let got=0;need.forEach(s=>{if(t[s]&&t[s]!==s){c[s]=t[s];got++}else if(!/[A-Za-z\u0900-\u0DFF]{3}/.test(s))sk[s]=1});if(!['en','hinglish','gujlish'].includes(l)&&need.length>3&&need.filter(x=>(!t[x]||t[x]===x)&&/[A-Za-z]{3}/.test(x)).length>need.length*.7)return{ok:false,error:tr('Couldn’t translate right now — please try again.')};try{localStorage.setItem('h365pt2_'+l,JSON.stringify(c))}catch(e){}return{ok:true}}
 async function setPlanLang(l){if(ptBusy||!S.plan)return;const prev=S.planLang||planSrc(S.plan);if(l===prev&&S.planLang)return;
   const c=ptLoad(l),sk=PTSKIP[l]||{};if(planStrings(S.plan).some(s=>ptNeeds(l,s)&&!c[s]&&!sk[s])){ptBusy=l;renderPlan();toast(tr('Translating your plan…'));const r=await ptFetch(l);ptBusy='';
     if(!r.ok){renderPlan();toast(r.error||tr('Couldn’t translate right now — please try again.'));return}}
