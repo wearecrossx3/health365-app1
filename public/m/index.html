@@ -1056,6 +1056,17 @@ h1.q{font-size:28px;margin-top:14px}
 #dthome:after{content:'';position:absolute;left:0;right:0;top:0;height:var(--st);background:var(--bg);z-index:6}
 #tour .thole{border-color:var(--g)}
 .meal .tx .mk{display:inline-block;margin-top:6px;padding:3px 9px;border-radius:99px;background:var(--gs);color:var(--g);font-size:11.5px;font-weight:700}
+/* 2.2.8 web: install hint for iPhone / Android browsers */
+.ihint{position:fixed;left:50%;top:calc(12px + var(--st));transform:translate(-50%,-160%);padding-right:40px!important;width:calc(100% - 28px);max-width:452px;background:var(--card);color:var(--ink);border-radius:22px;padding:16px 16px 14px;box-shadow:0 12px 40px rgba(0,0,0,.18);z-index:90;transition:transform .35s cubic-bezier(.2,.8,.2,1);display:flex;gap:12px;align-items:flex-start}
+.ihint.on{transform:translate(-50%,0)}
+.ihint img{width:46px;height:46px;border-radius:12px;flex-shrink:0}
+.ihint b{display:block;font:700 15.5px 'Fredoka','Inter',sans-serif;margin-bottom:3px}
+.ihint p{font-size:13.5px;line-height:1.45;color:var(--tx2)}
+.ihint p svg{width:16px;height:16px;vertical-align:-3px;margin:0 1px}
+.ihint .ix{position:absolute;top:8px;right:10px;width:30px;height:30px;border-radius:50%;font-size:20px;line-height:30px;color:var(--mute)}
+.ihint a{display:inline-block;margin-top:9px;padding:8px 14px;border-radius:999px;background:var(--btn,var(--ink));color:#fff;font:600 13.5px 'Fredoka','Inter',sans-serif;text-decoration:none}
+[data-theme=dark] .ihint a{color:#0E1516}
+[data-theme=dark] .ihint{box-shadow:0 12px 40px rgba(0,0,0,.6)}
 </style>
 <script>
 /* ---------- languages: English text in the app is swapped for the chosen language as it appears ---------- */
@@ -1494,7 +1505,7 @@ let S; try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem('h365v3')||'{
 function sysDark(){try{if(typeof window.Android!=='undefined'&&typeof Android.isNight==='function')return !!Android.isNight()}catch(e){}return !!(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)}
 function themeNow(){const t=S.theme||'system';return t==='system'?(sysDark()?'dark':'light'):t}
 function applyTheme(){const t=themeNow();document.documentElement.dataset.theme=t;
-  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='dark'?'#0E1516':'#FFF8F0';
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='dark'?'#0E1516':'#F2F4F3';
   try{if(cur)applyBars(cur)}catch(e){}}
 window.__sysTheme=function(){if((S.theme||'system')==='system'){applyTheme();try{if(cur&&ENTER[cur])ENTER[cur]()}catch(e){}}};
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>__sysTheme())}catch(e){}
@@ -3050,6 +3061,22 @@ function chPick(inp){const f=inp.files&&inp.files[0];inp.value='';if(!f)return;c
 function chatFor(a){const t=(CH.threads||[]).find(x=>x.id===a.id);return t?t.id:a.id}
 function syncAuth(){try{if(hasA()&&typeof Android.setAuth==='function')Android.setAuth(S.token||'',BASE)}catch(e){}}
 setInterval(()=>{if(S.token&&document.visibilityState!=='hidden')loadThreads()},60000);
+/* ---------- 2.2.8 web: "add to home screen" / "get the app" hint (never inside the Android app) ---------- */
+function installHint(){try{
+  if(hasA())return;
+  const ua=navigator.userAgent||'',ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),and=/Android/i.test(ua);
+  const standalone=navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+  if(standalone||!(ios||and))return;
+  const last=+(localStorage.getItem('h365ihint')||0);if(Date.now()-last<4*864e5)return;
+  const ins=ios&&!/CriOS|FxiOS|EdgiOS/.test(ua);
+  const share='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
+  const d=document.createElement('div');d.className='ihint';
+  d.innerHTML=`<img src="/apple-touch-icon.png" alt=""><div><b>${ios?tr('Add Health365 to your Home Screen'):tr('Get the Health365 app')}</b><p>${ios?(ins?tr('Tap')+' '+share+' '+tr('Share below, then “Add to Home Screen”. It opens full screen, just like an app.'):tr('Open this page in Safari, tap Share, then “Add to Home Screen”.')):tr('Reminders, widgets and Google sign-in work best in the app.')}</p>${and?`<a href="${PLAY_URL}" target="_blank" rel="noopener">${tr('Open in Play Store')}</a>`:''}</div><button class="ix" aria-label="Close">×</button>`;
+  const close=()=>{d.classList.remove('on');try{localStorage.setItem('h365ihint',Date.now())}catch(e){}setTimeout(()=>d.remove(),400)};
+  d.querySelector('.ix').onclick=close;const a=d.querySelector('a');if(a)a.onclick=close;
+  document.body.appendChild(d);setTimeout(()=>d.classList.add('on'),60);setTimeout(()=>{if(d.isConnected)close()},20000);
+}catch(e){}}
+setTimeout(installHint,4500);
 </script>
 </body>
 </html>
