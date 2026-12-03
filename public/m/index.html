@@ -992,6 +992,32 @@ h1.q{color:var(--ink);font-weight:700;letter-spacing:-.5px}
 .shp.gi .e3d{width:32px;height:32px}
 .topbar{padding:0 20px}.pad{padding:0 20px}.foot{padding:12px 20px calc(24px + var(--sb))}
 .dtlink{color:var(--mute);opacity:1}#intro .dtlink{color:var(--cream);opacity:.85}
+/* --- 2.2.2 onboarding + account --- */
+.steps{display:flex;gap:5px;position:absolute;left:50%;transform:translateX(-50%)}
+.steps i{width:22px;height:6px;border-radius:3px;background:var(--line)}.steps i.on{background:var(--ink)}
+.topbar{position:relative;display:flex;align-items:center;justify-content:space-between;min-height:62px}
+.screen .prog{display:none}
+h1.q{font-size:28px;margin-top:14px}
+.abst{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:20px;padding:12px 12px 12px 16px;margin-top:10px}
+.abst div{flex:1;display:flex;flex-direction:column}
+.abst small{font-size:12px;color:var(--mute);font-weight:600}
+.abst b{font:700 24px 'Fredoka',sans-serif}.abst b span{font:600 13px 'Inter',sans-serif;color:var(--mute);margin-left:2px}
+.abst .wb{width:40px;height:40px;border-radius:20px;font-size:22px;touch-action:none;user-select:none}
+.abst .wb.dk{background:var(--ink);color:var(--bg)}
+.absex button{height:52px}
+.dgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}
+.dtile{background:var(--card);border:2px solid transparent;border-radius:22px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--ink)}
+.dtile span{width:44px;height:44px;border-radius:22px;background:var(--bg);display:flex;align-items:center;justify-content:center}
+.dtile .e3d{width:28px;height:28px}
+.dtile.sel{background:var(--mint);border-color:var(--g)}.dtile.sel span{background:var(--card)}
+#regSeg .chip,#aChips .chip{font-weight:600}
+.tlogo{width:120px;color:var(--ink)}
+.accHero{display:flex;flex-direction:column;align-items:center;text-align:center;margin-top:8px}
+.accHero span{width:92px;height:92px;border-radius:46px;background:var(--mint);display:flex;align-items:center;justify-content:center;margin-bottom:6px}
+.accHero .e3d{width:54px;height:54px}
+.accHero h1.q{margin-top:8px}.accHero .sub{margin-top:4px}
+.fgt{display:block;margin-left:auto;padding:6px 0;color:var(--g)!important;font-weight:700;text-align:right}
+.dtchip{display:flex;align-items:center;gap:6px;margin:18px auto 0;padding:8px 14px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-size:13px;font-weight:700;color:var(--ink)}
 </style>
 <script>
 /* ---------- languages: English text in the app is swapped for the chosen language as it appears ---------- */
@@ -1039,16 +1065,30 @@ if(I18)new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='cha
 </section>
 
 <section class="screen" id="goal">
-  <div class="topbar"><button class="back" onclick="hBack()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#287379" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><span class="stepc">1 / 9</span></div>
+  <div class="topbar"><button class="back" onclick="hBack()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#287379" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><span class="stepc">1 / 5</span></div>
   <div class="scroll pad">
     <div class="prog"><i style="width:11%"></i></div>
     <h1 class="q">What brings you here?</h1>
     <p class="sub">Pick a starting point — your plan adapts around it.</p>
     <div id="goalList" style="padding-bottom:12px"></div>
   </div>
-  <div class="foot"><button class="btn" id="bGoal" disabled onclick="go('name')">Continue</button></div>
+  <div class="foot"><button class="btn" id="bGoal" disabled onclick="go(S.editing?'name':'about')">Continue</button></div>
 </section>
 
+<section class="screen" id="about">
+  <div class="topbar"><button class="back" onclick="hBack()">__BACK__</button><span class="stepc">2 / 5</span></div>
+  <div class="scroll pad">
+    <h1 class="q">A little about you</h1>
+    <p class="sub">So we can set the right calories for you.</p>
+    <p class="lbl" style="margin-top:20px">Your name</p>
+    <input class="field" id="abName" placeholder="First and last name" autocomplete="name" oninput="abName(this.value)">
+    <div class="seg absex" id="abSex" style="margin-top:12px"></div>
+    <div class="abst" id="abAge"></div>
+    <div class="abst" id="abCm"></div>
+    <div class="abst" id="abKg"></div>
+  </div>
+  <div class="foot"><p class="conf">__SHIELD__ All of your information is confidential</p><button class="btn" id="bAbout" disabled onclick="go('activity')">Continue</button></div>
+</section>
 <section class="screen" id="name">
   <div class="topbar"><button class="back" onclick="hBack()">__BACK__</button><span class="stepc">2 / 9</span></div>
   <div class="scroll pad">
@@ -1119,7 +1159,7 @@ if(I18)new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='cha
 </section>
 
 <section class="screen" id="activity">
-  <div class="topbar"><button class="back" onclick="hBack()">__BACK__</button><span class="stepc">7 / 9</span></div>
+  <div class="topbar"><button class="back" onclick="hBack()">__BACK__</button><span class="stepc">3 / 5</span></div>
   <div class="scroll pad" id="actList">
     <div class="prog"><i style="width:77%"></i></div>
     <h1 class="q">How active is your day?</h1>
@@ -1129,7 +1169,7 @@ if(I18)new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='cha
 </section>
 
 <section class="screen" id="cond">
-  <div class="topbar"><button class="back" onclick="hBack()">__BACK__</button><span class="stepc">8 / 9</span></div>
+  <div class="topbar"><button class="back" onclick="hBack()">__BACK__</button><span class="stepc">4 / 5</span></div>
   <div class="scroll pad">
     <div class="prog"><i style="width:88%"></i></div>
     <h1 class="q" id="condQ">Any health condition?</h1>
@@ -1143,15 +1183,15 @@ if(I18)new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='cha
 </section>
 
 <section class="screen" id="food">
-  <div class="topbar"><button class="back" onclick="hBack()">__BACK__</button><span class="stepc">9 / 9</span></div>
+  <div class="topbar"><button class="back" onclick="hBack()">__BACK__</button><span class="stepc">5 / 5</span></div>
   <div class="scroll pad">
     <div class="prog"><i style="width:100%"></i></div>
     <h1 class="q">Your kitchen, your way</h1>
     <p class="sub">We plan around what you actually eat</p>
     <p class="lbl" style="margin-top:24px">Food preference</p>
-    <div class="seg" id="prefSeg"></div>
+    <div class="dgrid" id="prefSeg"></div>
     <p class="lbl" style="margin-top:24px">Kitchen style</p>
-    <div class="seg" id="regSeg"></div>
+    <div class="chips" id="regSeg"></div>
     <p class="lbl" style="margin-top:24px">Allergies or foods you avoid</p>
     <div class="chips" id="aChips"></div>
     <input class="field" id="fAll" placeholder="Type & press enter to add" style="margin:12px 0 24px" enterkeyhint="done">
@@ -1160,7 +1200,7 @@ if(I18)new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='cha
 </section>
 
 <section class="screen" id="account">
-  <div class="topbar"><button class="back" onclick="hBack()">__BACK__</button></div>
+  <div class="topbar"><button class="back" onclick="hBack()">__BACK__</button><svg class="logo tlogo" viewBox="0 0 378.55 74.13" data-logo="dark"></svg><span style="width:46px"></span></div>
   <div class="scroll pad" id="accBody"></div>
   <div class="foot">
     <button class="btn" id="bAcc" onclick="submitAuth()">Continue</button>
@@ -1525,6 +1565,7 @@ const I={
 };
 function logoSVG(el){const v=el.dataset.logo;el.innerHTML=LOGO_L+(v==='dark'?`<g fill="${C.g}">${LOGO_LEAF}</g>`:LOGO_LEAF)}
 $$('[data-logo]').forEach(logoSVG);
+$$('.stepc').forEach(el=>{const m=el.textContent.match(/(\d+)\s*\/\s*(\d+)/);if(!m)return;const a=+m[1],b=+m[2];el.className='steps';el.setAttribute('aria-label',`Step ${a} of ${b}`);el.innerHTML=Array.from({length:b},(_,i)=>`<i class="${i<a?'on':''}"></i>`).join('')});
 const NAV=`<nav class="nav"><button data-tab="home" onclick="tab('home')">${I.home}Home</button><button data-tab="plan" onclick="tab('plan')">${I.plan}Plan</button><button class="fab" data-tab="track" onclick="tab('track')" aria-label="Calorie counter">${I.track}Track</button><button data-tab="consult" onclick="tab('consult')">${I.consult}Consult</button><button data-tab="profile" onclick="tab('profile')">${I.user}Profile</button></nav>`;
 (function(){const a=$('#app');a.innerHTML=a.innerHTML.replaceAll('__BACK__',I.back).replaceAll('__SHIELD__',I.shield).replace('__FEMALE__',I.female).replace('__MALE__',I.male).replaceAll('__NAV__',NAV).replace('__CHAT__',I.chat).replace('__DL__',I.dl).replace('__SEARCH__',I.search)})();
 
@@ -1585,7 +1626,7 @@ setInterval(()=>{const el=$('#bcar');if(!el||cur!=='home'||document.hidden||AP()
 
 /* ---------- router ---------- */
 const stack=[];let cur=null;let homeAnim=true,homeAnimAt=0;
-const BAR={splash:[C.g,0,C.g,0],intro:['#141e1e',0,'#141e1e',0],build:[C.teal,0,C.teal,0]};
+const BAR={splash:['#0E1516',0,'#0E1516',0],intro:['#141e1e',0,'#141e1e',0]};
 const NAVSCR=['home','plan','track','consult','profile'];
 function show(id,dir){
   const el=document.getElementById(id);if(!el)return;
@@ -1596,7 +1637,7 @@ function show(id,dir){
   $$('.nav button').forEach(n=>n.classList.toggle('on',n.dataset.tab===id));
   (ENTER[id]||(()=>{}))();
 }
-function applyBars(id){const dk=themeNow()==='dark';const b=BAR[id]||(dk?['#0E1516',0,NAVSCR.includes(id)?'#172122':'#0E1516',0]:['#FFF8F0',1,NAVSCR.includes(id)?'#FFFFFF':'#FFF8F0',1]);
+function applyBars(id){const dk=themeNow()==='dark';const b=BAR[id]||(dk?['#0E1516',0,NAVSCR.includes(id)?'#172122':'#0E1516',0]:['#F2F4F3',1,'#F2F4F3',1]);
   if(hasA())try{if(typeof Android.bars==='function')Android.bars(b[0],!!b[1],b[2],!!b[3]);else Android.statusBar(b[0],!!b[1])}catch(e){}}
 function go(id){stack.push(id);show(id)}
 function reset(id){stack.length=0;stack.push(id);show(id)}
@@ -1672,6 +1713,23 @@ const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','De
 const MONE=MON.slice();
 if(I18)try{const lc=LANG+'-IN',mf=new Intl.DateTimeFormat(lc,{month:'short'}),df=new Intl.DateTimeFormat(lc,{weekday:'short'});MON.forEach((_,i)=>MON[i]=mf.format(new Date(2026,i,15)));DN.forEach((_,i)=>DN[i]=df.format(new Date(2026,1,i+1)))}catch(e){}
 (function(){const Y=new Date().getFullYear();$('#dM').innerHTML=MON.map((m,i)=>`<option value="${i}">${m}</option>`).join('');$('#dD').innerHTML=Array.from({length:31},(_,i)=>`<option>${i+1}</option>`).join('');let y='';for(let k=Y-12;k>=1935;k--)y+=`<option>${k}</option>`;$('#dY').innerHTML=y})();
+
+// ---------- "A little about you" (one screen for name, sex, age, height, weight) ----------
+function abName(v){const p=v.trim().split(/\s+/);S.name=p[0]||'';S.last=p.slice(1).join(' ');abChk()}
+function abChk(){$('#bAbout').disabled=!(S.name.length>=2&&S.sex)}
+function abRow(id,lbl,val,unit,fn){$(id).innerHTML=`<div><small>${tr(lbl)}</small><b>${val}<span>${unit}</span></b></div><button class="wb" data-d="-1" aria-label="Less">−</button><button class="wb dk" data-d="1" aria-label="More">+</button>`;
+  $$(id+' .wb').forEach(b=>{let t=null,r=null;const step=()=>{fn(+b.dataset.d);abVals()};
+    b.onpointerdown=e=>{e.preventDefault();step();t=setTimeout(()=>{r=setInterval(step,90)},420);window.addEventListener('pointerup',stop,{once:true})};
+    const stop=()=>{clearTimeout(t);clearInterval(r)};b.onpointerup=stop;b.onpointerleave=stop;b.onpointercancel=stop})}
+function abVals(){const v={'#abAge':ageOf(),'#abCm':cmOf(),'#abKg':(Math.round(S.kg*2)/2).toFixed(1).replace(/\.0$/,'')};for(const k in v){const b=$(k+' b');if(b)b.firstChild.nodeValue=v[k]}save()}
+function renderAbout(keep){
+  if(!keep){$('#abName').value=((S.name||'')+' '+(S.last||'')).trim()}
+  $('#abSex').innerHTML=[['F','Female'],['M','Male']].map(x=>`<button class="${S.sex===x[0]?'sel':''}" onclick="S.sex='${x[0]}';renderAbout(true)">${tr(x[1])}</button>`).join('');
+  const now=new Date().getFullYear();
+  abRow('#abAge','Age',ageOf(),' '+tr('years'),d=>{const a=Math.max(13,Math.min(90,ageOf()+d));S.dob.y=now-a-((new Date().getMonth()<S.dob.m||(new Date().getMonth()===S.dob.m&&new Date().getDate()<S.dob.d))?1:0)});
+  abRow('#abCm','Height',cmOf(),' cm',d=>{const c=Math.max(120,Math.min(220,cmOf()+d));S.inch=c/2.54});
+  abRow('#abKg','Weight',(Math.round(S.kg*2)/2).toFixed(1).replace(/\.0$/,''),' kg',d=>{S.kg=Math.max(30,Math.min(200,Math.round((S.kg+d*.5)*2)/2))});
+  abChk();save()}
 function ageOf(){const n=new Date(),b=S.dob;let a=n.getFullYear()-b.y;if(n.getMonth()<b.m||(n.getMonth()===b.m&&n.getDate()<b.d))a--;return a}
 function setDob(){S.dob={m:+$('#dM').value,d:+$('#dD').value,y:+$('#dY').value};const dim=new Date(S.dob.y,S.dob.m+1,0).getDate();if(S.dob.d>dim){S.dob.d=dim;$('#dD').value=dim}$('#age').textContent=`you are ${ageOf()} years old`}
 
@@ -1701,8 +1759,9 @@ const ALL=['Nuts','Dairy','Gluten','Soy','Shellfish','Eggs','Sour foods','Spicy 
 const REGIONS=[['gujarati','Gujarati'],['north','North Indian'],['south','South Indian'],['mixed','Mixed']];
 const PREF=[['veg','Vegetarian'],['egg','Eggetarian'],['nonveg','Non-veg'],['jain','Jain'],['vegan','Vegan']];
 function renderFood(){
-  $('#prefSeg').innerHTML=PREF.map(p=>`<button class="${S.pref===p[0]?'sel':''}" onclick="S.pref='${p[0]}';renderFood()">${p[1]}</button>`).join('');
-  $('#regSeg').innerHTML=REGIONS.map(r=>`<button class="${(S.region||'mixed')===r[0]?'sel':''}" onclick="S.region='${r[0]}';renderFood()">${r[1]}</button>`).join('');
+  const PI={veg:'salad',egg:'egg',nonveg:'curry',jain:'broccoli',vegan:'seedling'};
+  $('#prefSeg').innerHTML=PREF.map(p=>`<button class="dtile${S.pref===p[0]?' sel':''}" onclick="S.pref='${p[0]}';renderFood()"><span>${E(PI[p[0]]||'salad')}</span>${p[1]}</button>`).join('');
+  $('#regSeg').innerHTML=REGIONS.map(r=>`<button class="chip${(S.region||'mixed')===r[0]?' sel':''}" onclick="S.region='${r[0]}';renderFood()">${r[1]}</button>`).join('');
   const list=[...new Set([...ALL,...S.allergies])];
   $('#aChips').innerHTML=list.map((a,i)=>`<button class="chip${S.allergies.includes(a)?' sel':''}">${esc(a)}</button>`).join('');
   $$('#aChips .chip').forEach((b,i)=>b.onclick=()=>{const a=list[i],k=S.allergies.indexOf(a);k<0?S.allergies.push(a):S.allergies.splice(k,1);b.classList.toggle('sel',k<0)})}
@@ -1724,12 +1783,12 @@ function renderAccount(){
     <p class="lbl">Phone number</p><div class="phone"><span>+91</span><input class="field" id="aPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit mobile" value="${esc(S.phone)}" oninput="this.value=this.value.replace(/\\D/g,'')"></div>
     <p class="lbl">Create a password</p><input class="field" id="aPass" type="password" autocomplete="new-password" placeholder="At least 8 characters">
     ${AP().referralEnabled!==false?`<p class="lbl">Invite code (optional)</p><input class="field" id="aRef" autocapitalize="characters" maxlength="10" placeholder="From a friend? You both get a free plan" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')">`:''}
-    <p class="err" id="aErr"></p>${gBtn()}<img src="img/ill_verify.png" alt="" style="width:46%;margin:6px -10% 0 auto">`:
-   `<h1 class="q">Welcome back</h1><p class="sub">Log in with your Health365 email — the same one you use on the website.</p>
+    <p class="err" id="aErr"></p>${gBtn()}`:
+   `<div class="accHero"><span>${E('salad')}</span><h1 class="q">${tr('Welcome back')}</h1><p class="sub">${tr('Log in to see your plan and progress.')}</p></div>
     <p class="lbl" style="margin-top:24px">Email</p><input class="field" id="aEmail" type="email" autocomplete="email" placeholder="you@example.com" value="${esc(S.email)}">
     <p class="lbl">Password</p><input class="field" id="aPass" type="password" autocomplete="current-password" placeholder="Your password">
-    <p class="err" id="aErr"></p><button class="link" style="text-align:left;padding-top:4px" onclick="openExt(BASE+'/forgot-password?email='+encodeURIComponent(($('#aEmail').value||'').trim()))">Forgot password?</button>${gBtn()}
-    <button class="link dtlink" style="margin-top:14px;width:100%" onclick="DT_MODE=true;authMode='login';renderAccount()">🩺 I'm a dietitian</button>`;
+    <p class="err" id="aErr"></p><button class="link fgt" onclick="openExt(BASE+'/forgot-password?email='+encodeURIComponent(($('#aEmail').value||'').trim()))">Forgot password?</button>${gBtn()}
+    <button class="dtchip" onclick="DT_MODE=true;authMode='login';renderAccount()">🩺 ${tr("I'm a dietitian")}</button>`;
   $('#bAcc').textContent=su?'Create account':'Log in';
   $('#accSwitch').textContent=su?'Already have an account? Log in':'New here? Create an account';
   $('#accSkip').style.display=su&&S.goal?'block':'none';
@@ -1947,6 +2006,7 @@ function logWeight(kg,silent){const d=dkey(),l=S.log.filter(x=>x.d!==d);l.push({
 /* ---------- enter hooks ---------- */
 const ENTER={
  intro:()=>{applySlides();setOb(obI);obAuto();$('#langChipT').textContent=langName()},goal:renderGoals,
+ about:()=>renderAbout(),
  name:()=>{$('#fName').value=S.name;$('#fLast').value=S.last;chkName()},
  weight:()=>requestAnimationFrame(initW),height:()=>requestAnimationFrame(initH),
  sex:()=>{if(S.sex)pickSex(S.sex)},
@@ -2223,7 +2283,7 @@ async function sendCare(){const m=$('#careMsg').value.trim();if(!m){toast('Pleas
 /* ---------- profile ---------- */
 function paintAv(el){el.style.background=AVC[S.avatar%AVC.length];if(S.avatarImg)el.innerHTML=`<img src="${S.avatarImg}" alt="">`;else el.textContent=(S.name[0]||'H').toUpperCase()}
 function renderProfile(){setVer();paintAv($('#avatar'));try{const cm=cmOf(),bmi=S.kg&&cm?(S.kg/((cm/100)**2)).toFixed(1):'–';$('#pStats').innerHTML=[[cm||'–','cm'],[S.kg||'–','kg'],[bmi,'BMI']].map(x=>`<div><b>${x[0]}</b><small>${x[1]}</small></div>`).join('')}catch(e){}
-  $('#pName').textContent=(S.name+' '+S.last).trim();$('#pMeta').textContent=[/^\d{10}$/.test(S.phone||'')?'+91 '+S.phone.replace(/(\d{5})(\d{5})/,'$1 $2'):'',GOALTXT[S.goal]||''].filter(Boolean).join(' · ');
+  $('#pName').textContent=(S.name+' '+S.last).trim()||tr('Add your name');$('#pName').onclick=(S.name?null:()=>editFrom('name'));$('#pMeta').textContent=[/^\d{10}$/.test(S.phone||'')?'+91 '+S.phone.replace(/(\d{5})(\d{5})/,'$1 $2'):'',GOALTXT[S.goal]||''].filter(Boolean).join(' · ');
   $('#syncLine').innerHTML=S.token?`<i></i>Synced with health365 · ${esc(S.user&&S.user.email||S.email)}`:`<i class="off"></i>Not synced — this phone only`;
   const MI={
    details:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/>',
