@@ -1779,7 +1779,7 @@ window.__portalClosed=function(why){
 // Normal (client) sign-in: leave dietitian mode, and end a saved portal session on this phone
 // so the app stops opening the dietitian portal on every start.
 function leaveDt(){S.role='';DT_MODE=false;save();try{localStorage.removeItem('h365dtg')}catch(e){}
-  try{if(hasA()&&typeof Android.dtOpen==='function'&&Android.dtOpen()&&typeof Android.openPortal==='function'){localStorage.setItem('h365dtsw','1');Android.openPortal(BASE+'/api/auth/portal-exit')}}catch(e){}}
+  try{if(hasA()&&typeof Android.dtOpen==='function'&&Android.dtOpen()&&typeof Android.openPortal==='function'){localStorage.setItem('h365dtsw','1');Android.openPortal(WEBSITE+'/api/auth/portal-exit')}}catch(e){}}
 setTimeout(function(){try{if(S.role==='dt'&&S.token&&!(hasA()&&typeof Android.dtOpen==='function'&&Android.dtOpen()))openPortal()}catch(e){}},600);
 
 async function submitAuth(){

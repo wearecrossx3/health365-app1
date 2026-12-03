@@ -234,6 +234,7 @@ export default function DietitianApp() {
                 <li>Phone numbers, emails and links are hidden in chat to keep clients and you safe.</li>
               </ul>
             </div>
+            <button className="dta-sw" onClick={() => { location.href = (window as unknown as { AdminApp?: unknown }).AdminApp ? "/api/auth/portal-exit" : "/m/"; }}>Use Health365 as a client<small>Signs you out of the dietitian portal on this phone. Log in again any time with “I&apos;m a dietitian”.</small></button>
             <button className="dta-out" onClick={async () => { await fetch("/api/auth/admin-logout", { method: "POST" }); location.href = "/admin/login"; }}>Log out</button>
           </>
         )}
@@ -481,6 +482,7 @@ body:has(.dta){background:#EFE7DC}
 .dta-nav .nd{position:absolute;top:7px;right:20px;width:8px;height:8px;border-radius:4px;background:var(--red);border:2px solid #fff}
 .dta-card{background:#fff;border-radius:20px;padding:14px;margin-top:12px}.dta-card h3{font-family:var(--font-instrument),Fredoka;font-weight:600;font-size:16px;margin-bottom:8px}
 .dta-ul{list-style:disc;padding-left:18px;font-size:13.5px;line-height:1.6;color:#4a5455}
+.dta-sw{width:100%;margin-top:16px;background:#fff!important;color:var(--ink,#1E2B31)!important;border-radius:16px;padding:14px;font-weight:700;display:flex;flex-direction:column;gap:4px;text-align:center}.dta-sw small{font-weight:500;font-size:12px;opacity:.6}
 .dta-out{width:100%;margin-top:16px;background:#fff!important;color:var(--red)!important;border-radius:16px;padding:14px;font-weight:700}
 .dta-top{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--line)}
 .dta-top b{font-size:16px;display:block}.dta-top small{font-size:12px;color:var(--mute);display:block}
