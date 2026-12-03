@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <base href="/m/">
-<meta name="theme-color" content="#FFF8F0">
+<meta name="theme-color" content="#F2F4F3">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <link rel="manifest" href="/m/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -14,13 +14,13 @@
 <meta name="robots" content="noindex">
 <title>Health365</title>
 <style>
-@font-face{font-family:'Fredoka';font-weight:500;src:url(fonts/fredoka-latin-500-normal.woff2) format('woff2')}
-@font-face{font-family:'Fredoka';font-weight:600;src:url(fonts/fredoka-latin-600-normal.woff2) format('woff2')}
-@font-face{font-family:'Fredoka';font-weight:700;src:url(fonts/fredoka-latin-700-normal.woff2) format('woff2')}
-@font-face{font-family:'Inter';font-weight:400;src:url(fonts/inter-latin-400-normal.woff2) format('woff2')}
-@font-face{font-family:'Inter';font-weight:500;src:url(fonts/inter-latin-500-normal.woff2) format('woff2')}
-@font-face{font-family:'Inter';font-weight:600;src:url(fonts/inter-latin-600-normal.woff2) format('woff2')}
-@font-face{font-family:'Inter';font-weight:700;src:url(fonts/inter-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Fredoka';font-weight:500;src:url(fonts/figtree-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Fredoka';font-weight:600;src:url(fonts/figtree-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Fredoka';font-weight:700;src:url(fonts/figtree-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-weight:400;src:url(fonts/figtree-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-weight:500;src:url(fonts/figtree-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-weight:600;src:url(fonts/figtree-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-weight:700;src:url(fonts/figtree-latin-700-normal.woff2) format('woff2')}
 :root{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--g:#4EAA67;--gs:#E6F3E9;--teal:#287379;--red:#E5394F;--lime:#CBDB3D;--orange:#F6961D;--lav:#9997C9;--cream:#FFF3E5;--bg:#FFF8F0;--ink:#1F2B2C;--mute:#8A8F98;--line:#F1E3D2;--card:#FFFFFF;
 --soft:#FFF3E5;--selbg:#fbfffc;--line2:#f6ede2;--navi:#a39c92;--faint:#c9bfb2;--tgoff:#DCD3C8;--overlay:rgba(255,248,240,.86);--barbg:rgba(255,248,240,.92);--dark:#1F2B2C;--tealtx:#287379;--ink2:#3C4748;--tx2:rgba(31,43,44,.62);--shadow:rgba(80,50,20,.05);color-scheme:light}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
@@ -738,6 +738,130 @@ h1.q{font-weight:600;letter-spacing:-.2px}
 [data-theme=dark] .cm.team .bb{background:#2A2620;color:var(--ink)}
 .dtpill{display:inline-block;background:#287379;color:#fff;font-weight:700;font-size:12px;letter-spacing:.3px;padding:5px 12px;border-radius:99px;margin-bottom:10px}
 .dtlink{color:var(--cream);opacity:.85;font-size:14px;margin-top:2px}
+
+/* ================= 2.2 clean redesign ================= */
+:root{--g:#46B276;--gs:#E6F6EC;--teal:#1E2B31;--tealtx:#1E2B31;--bg:#F2F4F3;--ink:#1E2B31;--mute:#6B777C;--line:#E3E7E6;--soft:#F2F4F3;--selbg:#E6F6EC;--line2:#EEF1F0;--navi:#6B777C;--faint:#B3BCBF;--tgoff:#D5DBDA;--overlay:rgba(242,244,243,.86);--barbg:rgba(242,244,243,.92);--dark:#1E2B31;--ink2:#33424A;--tx2:rgba(30,43,49,.62);--lime:#46B276;--mint:#C9F1D6;--btn:#1E2B31;--btntx:#fff;--navbg:#fff}
+:root[data-theme=dark]{--g:#5DBE7B;--bg:#0E1516;--card:#172122;--soft:#1F2C2D;--ink:#E9EFEE;--ink2:#C3CDCC;--mute:#8D9A9B;--line:#263638;--line2:#213031;--selbg:#173327;--gs:#173327;--navi:#8D9A9B;--faint:#4E5E5F;--tgoff:#3A4849;--overlay:rgba(14,21,22,.86);--barbg:rgba(14,21,22,.92);--dark:#E9EFEE;--teal:#5DBE7B;--tealtx:#E9EFEE;--tx2:rgba(233,239,238,.62);--mint:#173327;--btn:#5DBE7B;--btntx:#0E1516;--navbg:#172122;--lime:#5DBE7B}
+body,html{letter-spacing:0}
+h1.q{color:var(--ink);font-weight:700;letter-spacing:-.5px}
+.btn{background:var(--btn);color:var(--btntx);border-radius:27px;font-weight:700;letter-spacing:0}
+.btn.teal{background:var(--btn)}
+.btn.cream{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn.ghost{color:var(--ink);border:1px solid var(--line);background:var(--card)}
+.btn.sm{border-radius:22px}
+.back{width:46px;height:46px;border-radius:23px;background:var(--card);border:1px solid var(--line);color:var(--ink)}
+.back svg{stroke:var(--ink)}
+.topbar .stepc{color:var(--mute);font-weight:600}
+.prog{background:var(--line)}.prog i{background:var(--ink)}
+.field,.phone span{border:2px solid transparent;border-radius:18px;background:var(--card)}
+.phone span{border-right:0;border-radius:18px 0 0 18px}.phone .field{border-radius:0 18px 18px 0}
+.field:focus{border-color:var(--g)}
+.lbl{color:var(--mute);font-weight:600}
+.gcard,.opt,.act,.dob label,.seg button,.thm button,.lgrid button,.swopt{border:2px solid transparent;box-shadow:none;border-radius:22px;background:var(--card)}
+.gcard.sel,.opt.sel,.act.sel,.seg button.sel,.lgrid button.sel,.swopt.sel,.thm button.sel{background:var(--mint);border-color:var(--g);color:var(--ink)}
+.gcard.sel .rd{background:var(--ink);border-color:var(--ink)}
+[data-theme=dark] .gcard.sel .rd{background:var(--g);border-color:var(--g)}
+.opt.sel .rd{border-color:var(--ink)}
+.seg button{color:var(--ink)}
+.tile .box{border-radius:22px;border:2px solid transparent}
+.tile .box img{width:66%;height:66%}
+.tile.sel .box{background:var(--mint);border-color:var(--g)}
+.tile .badge{top:6px;right:6px;width:22px;height:22px;background:var(--g)}
+.tile .tico{width:48px;height:48px;border-radius:24px;background:var(--bg);display:flex;align-items:center;justify-content:center;color:var(--mute)}
+.tile .tico svg{width:22px;height:22px;stroke:currentColor}
+.tile.sel .tico{background:var(--card);color:var(--g)}
+.cnote{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:20px;padding:14px 16px;margin:4px 0 20px;font-size:13px;line-height:1.4;color:var(--mute)}
+.cnote.free{background:var(--mint)}
+.cnote.hide{display:none}
+.cnote i{width:38px;height:38px;border-radius:19px;flex-shrink:0;background:var(--bg);display:flex;align-items:center;justify-content:center;color:var(--g)}
+.cnote.free i{background:var(--card)}
+.cnote i svg{stroke:var(--g)}
+.cnote b{display:block;color:var(--ink);font-weight:800;font-size:13.5px}
+.chip{border:0;border-radius:99px;padding:9px 14px;background:var(--card)}
+.chip.sel,[data-theme=dark] .chip.sel{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.qchips button{border:0;border-radius:99px}.qchips button.sel{background:var(--ink);color:var(--bg)}
+.srch{border:2px solid transparent;border-radius:24px}
+/* splash D */
+#splash{background:#0E1516 url(img/ob1.jpg) center/cover}
+#splash:after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(14,21,22,.72),rgba(14,21,22,.86))}
+#splash .logo{position:relative;z-index:1;width:60%;color:#fff}
+#splash .logo g{fill:#46B276}
+#splash .shapes{display:none}
+#splash .tagl{position:absolute;z-index:1;left:0;right:0;bottom:calc(92px + var(--sb));text-align:center;color:rgba(255,255,255,.82);font-size:14px;font-weight:600;opacity:0;animation:fade .6s .4s forwards}
+#splash .ldb{position:absolute;z-index:1;left:50%;bottom:calc(68px + var(--sb));width:120px;height:3px;margin-left:-60px;border-radius:2px;background:rgba(255,255,255,.2);overflow:hidden}
+#splash .ldb i{display:block;height:100%;width:40%;border-radius:2px;background:#46B276;animation:ldb 1.2s ease-in-out infinite}
+@keyframes ldb{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+/* intro */
+#intro .btn{background:#46B276;color:#fff}
+.dots i.on{background:#fff}
+/* nav */
+.nav{height:70px;margin:0 16px calc(12px + var(--sb));padding:0 8px;border-radius:35px;background:var(--navbg);box-shadow:0 -2px 20px rgba(0,0,0,.06);border:0}
+.nav button{width:60px;color:var(--navi)}
+.nav button.on,[data-theme=dark] .nav button.on{background:none;color:var(--ink)}
+.nav button.on svg{stroke:var(--ink);transform:none}
+.nav .fab,.nav .fab.on{width:62px;height:62px;border-radius:31px;background:var(--g);border:5px solid var(--bg);margin-top:-28px;box-shadow:0 10px 24px rgba(0,0,0,.12);font-size:0;gap:0}
+[data-theme=dark] .nav{background:var(--navbg);border-top:0;box-shadow:0 -2px 20px rgba(0,0,0,.45)}
+/* home */
+.hh .av{border-radius:23px}
+.streak,.iconbtn{border-radius:23px;background:var(--card);border:1px solid var(--line);color:var(--ink)}
+.week button{border-radius:20px;background:transparent}
+.week button.td,[data-theme=dark] .week button.td{background:var(--mint);color:var(--mute)}
+.week button.td b,[data-theme=dark] .week button.td *{color:var(--ink)}
+.week{background:var(--card);margin:14px 24px 0;padding:8px;border-radius:24px}
+.hero,[data-theme=dark] .hero{background:var(--mint)!important;color:var(--ink);box-shadow:none;border-radius:28px}
+.hero:before{display:none}
+.hero .top button{background:rgba(255,255,255,.65);color:var(--ink)}
+[data-theme=dark] .hero .top button{background:rgba(255,255,255,.08)}
+.mac .bar{background:rgba(30,43,49,.1)}
+[data-theme=dark] .mac .bar{background:rgba(255,255,255,.1)}
+.hero .row3 div,[data-theme=dark] .hero .row3>div{background:rgba(255,255,255,.55)!important}
+[data-theme=dark] .hero .row3>div{background:rgba(255,255,255,.06)!important}
+.tl,.tl.blue,.tl.orange,.tl.lime,.tl.lav{background:var(--card)!important;border-radius:24px}
+.tl .plus{border-radius:18px;background:var(--g);color:#fff;box-shadow:none}
+.tl .plus.minus{background:var(--bg);color:var(--ink)}
+[data-theme=dark] .tl .plus{background:var(--g);color:#0E1516}[data-theme=dark] .tl .plus.minus{background:var(--soft);color:var(--ink)}
+.card,.slotc,.trk,.menu,.doc,.dcard,.dtc,.needdt,.sum,.bk,.rmcard,.jstat,.tipbox,.chtl,.meal{border-radius:24px;border:0;box-shadow:none}
+.banner{border-radius:28px}
+.card h3 a{color:var(--g)}
+/* plan */
+.days button{border-radius:20px}
+.days button.on,[data-theme=dark] .days button.on{background:var(--mint);color:var(--mute)}
+.days button.on b{color:var(--ink)}
+.days button.td{border-color:var(--g)}
+.meal .sw{background:var(--bg);color:var(--ink);border-radius:17px}
+.chk{border-radius:16px}
+.stat{border-radius:20px}
+/* consult */
+.premium,[data-theme=dark] .premium{background:var(--mint)!important;color:var(--ink);border-radius:28px}
+.premium .pdet,[data-theme=dark] .premium .pdet{background:rgba(255,255,255,.6)!important}
+[data-theme=dark] .premium .pdet{background:rgba(255,255,255,.06)!important}
+.premium .btn,.premium .btn.cream{background:var(--btn);color:var(--btntx);border:0}
+.premium .pdet .sv{background:var(--g);color:#fff}
+.dpills button,.times button{border:0;border-radius:18px}
+.dpills button.sel,.times button.sel,[data-theme=dark] .times button.sel,[data-theme=dark] .dpills button.sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dpills button.sel b{color:var(--bg)}
+.ver{background:var(--mint);color:var(--ink)}
+.tags span{background:var(--bg);color:var(--ink)}
+.dcard .av,.doc .av{border-radius:50%;background:#FEC4A6;color:#1E2B31}
+/* chat */
+.cm.me .bb,.chsend,.bk .chbtn,.dtpill{background:var(--btn);color:var(--btntx)}
+.cm .bb{border-radius:20px}
+.chbar textarea{border:0;border-radius:24px}
+/* profile */
+.avatar{border-radius:50%}
+.chav{background:var(--mint);color:var(--ink)}
+.menu .mi{border-radius:20px}
+/* sheets */
+.sheet h3{color:var(--ink)}
+.toast{border-radius:20px}
+.scanbtn{background:linear-gradient(120deg,#1E2B31,#2E4A3E)}
+.thm i:after{background:#46B276}
+#build{background:var(--bg);color:var(--ink)}
+.gcard:not(.sel) .rd svg,.chk:not(.on) svg{opacity:0}
+[data-theme=dark] .days button.td,.days button.td{border-color:var(--g)}
+[data-theme=dark] .nav .fab,[data-theme=dark] .nav .fab.on{background:var(--g);color:#fff}
+[data-theme=dark] .nav .fab svg{stroke:#0E1516!important}
+#build .bstep .ok svg{stroke:var(--g)}
 </style>
 <script>
 /* ---------- languages: English text in the app is swapped for the chosen language as it appears ---------- */
@@ -765,7 +889,7 @@ if(I18)new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='cha
 <body>
 <div id="app">
 
-<section class="screen" id="splash"><svg class="logo" viewBox="0 0 378.55 74.13" data-logo></svg><div class="shapes"><i></i><i style="border-radius:50%"></i><i></i></div></section>
+<section class="screen" id="splash"><svg class="logo" viewBox="0 0 378.55 74.13" data-logo="dark"></svg><div class="shapes"><i></i><i style="border-radius:50%"></i><i></i></div><p class="tagl">Diet plans for Indian kitchens</p><span class="ldb"><i></i></span></section>
 
 <section class="screen" id="intro">
   <div class="slides" id="slides">
@@ -881,8 +1005,9 @@ if(I18)new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='cha
     <h1 class="q" id="condQ">Any health condition?</h1>
     <p class="sub" id="condSub">Select all that apply</p>
     <div class="grid" id="cGrid"></div>
-    <button class="nonebtn" id="noneBtn" onclick="noCond()">None of these</button>
-    <input class="field" id="fOther" placeholder="Anything else? (optional)" style="margin:14px 0 20px" oninput="S.otherCond=this.value.trim()">
+    <button class="nonebtn" id="noneBtn" onclick="noCond()" style="display:none">None of these</button>
+    <input class="field" id="fOther" placeholder="Type your condition, e.g. fatty liver" style="margin:0 0 12px;display:none" oninput="S.otherCond=this.value.trim();chkCond()">
+    <div class="cnote" id="condNote"></div>
   </div>
   <div class="foot"><button class="btn" id="bCond" onclick="go('food')">Continue</button></div>
 </section>
@@ -1264,6 +1389,7 @@ const I={
  user:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="2.1"><circle cx="12" cy="8" r="4.5"/><path d="M3.5 21c0-4.4 3.8-7 8.5-7s8.5 2.6 8.5 7"/></svg>',
  search:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A8F98" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
  track:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>',
+ edit:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>',
  heart:'<svg class="ic" viewBox="5 8 54 50" fill="none"><circle cx="46" cy="44" r="8.5" fill="#E5394F"/><path d="M32 54S8 40 8 23a12 12 0 0124-5 12 12 0 0124 5c0 17-24 31-24 31z" stroke="#1f2b2c" stroke-width="0.95" stroke-linejoin="round"/><path d="M15 30h10l4-8 6 16 4-8h10" stroke="#1f2b2c" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 };
 function logoSVG(el){const v=el.dataset.logo;el.innerHTML=LOGO_L+(v==='dark'?`<g fill="${C.g}">${LOGO_LEAF}</g>`:LOGO_LEAF)}
@@ -1424,17 +1550,20 @@ $('#actList').insertAdjacentHTML('beforeend',ACT.map(a=>`<button class="act" dat
 function pickAct(a){S.activity=a;$$('.act').forEach(e=>e.classList.toggle('sel',e.dataset.a===a));$('#bAct').disabled=false}
 
 /* ---------- conditions ---------- */
-const CONDS=[['diabetes','Diabetes','img/d_diabetes.png'],['pcos','PCOS','img/d_pcod.png','F'],['thyroid','Thyroid','img/d_thyroid.png'],['weight','Weight Management','img/d_weightgain.png'],['cholesterol','Cholesterol','heart'],['digestive','Digestive Health','img/d_ibs.png'],['oncology','Cancer Care','img/d_cancer.png']];
+const CONDS=[['diabetes','Diabetes','img/c3d_diabetes.png'],['pcos','PCOS','img/c3d_pcos.png','F'],['thyroid','Thyroid','img/c3d_thyroid.png'],['weight','Weight Management','img/c3d_weight.png'],['cholesterol','Cholesterol','img/c3d_cholesterol.png'],['digestive','Digestive Health','img/c3d_digestive.png'],['oncology','Cancer Care','img/c3d_cancer.png']];
 function renderConds(){
   const req=S.goal==='condition';
   $('#condQ').textContent=req?'Which condition?':'Any health condition?';
   $('#condSub').textContent=req?'Select all that apply — your plan is built around them':'Select all that apply, or tap “None of these”';
   $('#cGrid').innerHTML=CONDS.filter(c=>!c[3]||S.sex!=='M').map(c=>`<button class="tile${S.conds.includes(c[0])?' sel':''}" data-c="${c[0]}" onclick="togCond('${c[0]}')"><div class="box">${(AP().conditionIcons||{})[c[0]]?`<img src="${esc(AP().conditionIcons[c[0]])}" alt="" onerror="this.src='${c[2]==='heart'?'':c[2]}'">`:c[2]==='heart'?I.heart:`<img src="${c[2]}" alt="">`}<span class="badge">${I.check}</span></div><small>${c[1]}</small></button>`).join('');
-  $('#noneBtn').style.display=req?'none':'block';$('#noneBtn').classList.toggle('sel',S.noCond&&!S.conds.length);
-  $('#fOther').value=S.otherCond;chkCond()}
+  const oth=!!(S._oth||S.otherCond);
+  $('#cGrid').innerHTML+=`<button class="tile${oth?' sel':''}" onclick="togOther()"><div class="box"><span class="tico">${I.edit||'✎'}</span><span class="badge">${I.check}</span></div><small>${tr('Other')}</small></button>`+(req?'':`<button class="tile${S.noCond&&!hasCond()?' sel':''}" onclick="noCond()"><div class="box"><span class="tico">${I.check}</span><span class="badge">${I.check}</span></div><small>${tr('None of these')}</small></button>`);
+  const fo=$('#fOther');fo.style.display=oth?'block':'none';fo.value=S.otherCond;chkCond()}
+function hasCond(){return !!((S.conds||[]).length||(S.otherCond||'').trim())}
 function togCond(c){const i=S.conds.indexOf(c);i<0?S.conds.push(c):S.conds.splice(i,1);S.noCond=false;renderConds()}
-function noCond(){S.conds=[];S.noCond=true;renderConds()}
-function chkCond(){$('#bCond').disabled=S.goal==='condition'?!S.conds.length:!(S.conds.length||S.noCond)}
+function togOther(){const on=!!(S._oth||S.otherCond);if(on){S._oth=false;S.otherCond=''}else{S._oth=true;S.noCond=false}renderConds();if(!on)setTimeout(()=>{try{$('#fOther').focus()}catch(e){}},50)}
+function noCond(){S.conds=[];S.otherCond='';S._oth=false;S.noCond=true;renderConds()}
+function chkCond(){const h=hasCond();$('#bCond').disabled=S.goal==='condition'?!h:!(h||S.noCond);const n=$('#condNote');if(!n)return;n.className='cnote'+(h?'':S.noCond?' free':' hide');n.innerHTML=h?`<i>${I.chat}</i><span><b>${tr('A dietitian will make your plan')}</b>${tr('Health conditions need a paid consultation with a dietitian.')}</span>`:`<i>${I.check}</i><span><b>${tr('Your plan is free for 7 days')}</b>${tr('Any health condition, including Other, needs a paid dietitian consultation.')}</span>`}
 
 /* ---------- food (website lists) ---------- */
 const ALL=['Nuts','Dairy','Gluten','Soy','Shellfish','Eggs','Sour foods','Spicy food','Mushroom'];
@@ -1568,7 +1697,7 @@ function fromConsult(c,user){
   const cm=inv(COND_WEB);cm['Cancer']='oncology';cm['Oncology']='oncology';
   S.conds=(c.conditions||[]).map(x=>cm[x]).filter(Boolean);
   const others=(c.conditions||[]).filter(x=>!cm[x]);S.otherCond=[r.otherCondition,...others].filter(Boolean).join(', ');
-  S.noCond=!S.conds.length;
+  S.noCond=!hasCond();
 }
 function consultPayload(){return{fullName:(S.name+' '+S.last).trim(),phone:S.phone,email:(S.user&&S.user.email)||S.email,age:String(ageOf()),gender:S.sex==='M'?'Male':'Female',height:String(cmOf()),weight:String(S.kg),activity:ACT_WEB[S.activity]||'Sedentary',goal:GOAL_WEB[S.goal]||'Improve nutrition',dietType:DIET_WEB[S.pref]||'Vegetarian',allergens:S.allergies,conditions:S.conds.map(c=>COND_WEB[c]),otherCondition:S.otherCond}}
 async function pushConsult(){if(!S.token){S.pendingConsult=false;return}const r=await api('/consultations',{method:'POST',body:consultPayload()});S.pendingConsult=!r.ok;save()}
@@ -1586,7 +1715,7 @@ async function finishOnboarding(){
     busyOv(true,'Building your new plan…');const p=await makePlanSmart(7);busyOv(false);
     S.plan=p;day=null;save();stack.length=0;stack.push('home');go('plan');toast(S.token?'New plan ready & synced':'New plan ready');setTimeout(()=>celebrate(false),300);return}
   // A health condition needs a dietitian: the free plan stays locked, so don't use up the free 7-day plan.
-  PENDING_PLAN=(async()=>{if((S.conds||[]).length){const p=await makePlanSmart(1);p.len=1;return p}const ok=await claim7();const p=await makePlanSmart(ok?7:1);if(!ok)p.len=1;return p})();
+  PENDING_PLAN=(async()=>{if(hasCond()){const p=await makePlanSmart(1);p.len=1;return p}const ok=await claim7();const p=await makePlanSmart(ok?7:1);if(!ok)p.len=1;return p})();
   reset('build');
 }
 function runBuild(){
@@ -2147,9 +2276,9 @@ function planLen(p){p=p||S.plan;return p?(p.len||p.days.length||7):7}
 function planAge(){return S.plan?Math.max(0,Math.round((new Date(dkey()+'T00:00')-new Date(S.plan.made+'T00:00'))/864e5)):0}
 function planExpired(){const p=S.plan;if(needsDt())return false;return !!(p&&!p.dt&&planAge()>=planLen(p))}
 /* Health conditions need a dietitian: no free plan, go straight to a consultation */
-function needsDt(){return !!((S.conds||[]).length&&!(S.plan&&S.plan.dt))}
+function needsDt(){return !!(hasCond()&&!(S.plan&&S.plan.dt))}
 function dtReason(){const c=(S.conds||[]).find(x=>TIPS[x]);return c?TIPS[c][0]:'Health condition'}
-function dtNeedCard(where){const names=(S.conds||[]).filter(c=>TIPS[c]).map(c=>tr(TIPS[c][0])).join(' · ');
+function dtNeedCard(where){const names=[...(S.conds||[]).filter(c=>TIPS[c]).map(c=>tr(TIPS[c][0])),...(S.otherCond?[S.otherCond]:[])].join(' · ');
   return `<div class="needdt${where==='home'?' rise':''}">${E('stetho','float')}<b>${tr('Your plan needs a dietitian')}</b><span class="dtchips">${esc(names)}</span><p>${tr('A qualified dietitian builds plans for health conditions around your reports and medicines — so we don’t give a generic free plan.')}</p><button class="btn" onclick="chooseDt('${esc(dtReason()).replace(/'/g,'')}')">${tr('Book a consultation')}</button><small>${tr('Meanwhile you can still log food, water and weight.')}</small></div>`}
 function canNew7(){if(needsDt())return false;if(S.token&&S.access&&typeof S.access.allowed==='boolean')return S.access.allowed;return !S.free7Used}
 /* free 7-day plan unlocked (first free plan, or a gift from the admin) → tell the user once */
