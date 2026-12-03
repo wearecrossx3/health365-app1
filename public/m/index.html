@@ -1125,7 +1125,7 @@ if(I18)new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='cha
     <div class="abst" id="abCm"></div>
     <div class="abst" id="abKg"></div>
   </div>
-  <div class="foot"><p class="conf">__SHIELD__ All of your information is confidential</p><button class="btn" id="bAbout" disabled onclick="go('activity')">Continue</button></div>
+  <div class="foot"><p class="conf">__SHIELD__ All of your information is confidential</p><button class="btn" id="bAbout" disabled onclick="try{document.activeElement&&document.activeElement.blur()}catch(e){}go('activity')">Continue</button></div>
 </section>
 <section class="screen" id="name">
   <div class="topbar"><button class="back" onclick="hBack()">__BACK__</button><span class="stepc">2 / 9</span></div>
@@ -1776,7 +1776,7 @@ function abRow(id,lbl,val,unit,fn,set){$(id).innerHTML=`<div class="abv"><small>
     const stop=()=>{clearTimeout(t);clearInterval(r)};b.onpointerup=stop;b.onpointerleave=stop;b.onpointercancel=stop});
   if(set)$(id+' .abv').onclick=()=>{const bb=$(id+' b');if(bb.querySelector('input'))return;const cur=bb.firstChild.nodeValue;
     bb.innerHTML=`<input type="number" inputmode="decimal" class="abin" value="${cur}">`;const inp=bb.querySelector('input');inp.focus();inp.select();
-    const done=()=>{const v=parseFloat(inp.value);if(!isNaN(v))set(v);renderAbout(true)};inp.onblur=done;inp.onkeydown=e=>{if(e.key==='Enter')inp.blur()}};
+    const live=()=>{const v=parseFloat(inp.value);if(!isNaN(v)&&v>0){set(v);abFt();save()}};inp.oninput=live;const done=()=>{live();bb.innerHTML=`0<span>${unit}</span><em></em>`;abVals()};inp.onblur=done;inp.onkeydown=e=>{if(e.key==='Enter')inp.blur()}};
   abFt()}
 function abFt(){const e=$('#abCm em');if(!e)return;const ti=Math.round(cmOf()/2.54),ft=Math.floor(ti/12),inch=ti%12;e.textContent=` · ${ft}′ ${inch}″`}
 function abVals(){const v={'#abAge':ageOf(),'#abCm':cmOf(),'#abKg':(Math.round(S.kg*2)/2).toFixed(1).replace(/\.0$/,'')};for(const k in v){const b=$(k+' b');if(b&&b.firstChild&&b.firstChild.nodeType===3)b.firstChild.nodeValue=v[k]}abFt();save()}
