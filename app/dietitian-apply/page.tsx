@@ -5,6 +5,7 @@ import Logo from "@/components/Logo";
 import { useAuthModal } from "@/components/AuthModalProvider";
 import { SPECIALIZATIONS } from "@/lib/dietConditions";
 import DietitianTermsText from "@/components/DietitianTermsText";
+import { SUGGESTED_MIN_FEE, feeBelowSuggested } from "@/lib/fee";
 
 // The dietitian application inside the Health365 app ("I'm a dietitian" →
 // Create an account and apply). App-style screens, no website header/footer:
@@ -161,7 +162,7 @@ export default function DietitianApplyPage() {
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>{LANGUAGES.map((l) => <span key={l} style={chip(languages.includes(l))} onClick={() => toggle(languages, setLanguages, l)}>{l}</span>)}</div>
         </div>
         <div style={{ ...card, display: "flex", flexDirection: "column", gap: 16 }}>
-          <div><label style={lbl}>Consultation fee you'd like (optional)</label><input style={inp} value={fee} onChange={(e) => setFee(e.target.value)} placeholder="e.g. ₹299" /></div>
+          <div><label style={lbl}>Consultation fee per session</label><input style={inp} value={fee} onChange={(e) => setFee(e.target.value)} placeholder={`e.g. ₹${SUGGESTED_MIN_FEE.toLocaleString("en-IN")}`} /><p style={{ margin: "6px 0 0", fontSize: 13, color: feeBelowSuggested(fee) ? "#B45309" : "#6B777C" }}>{feeBelowSuggested(fee) ? "⚠️ That's below the ₹1,000 Health365 suggests. Clients value expert guidance, so a fair fee helps you and the platform." : "💡 Health365 suggests ₹1,000 or more per consultation."}</p></div>
           <div><label style={lbl}>About you (optional)</label><textarea style={{ ...inp, minHeight: 96 }} value={about} onChange={(e) => setAbout(e.target.value)} placeholder="A short bio for your profile" /></div>
         </div>
         {error && <p style={{ color: "#B03A2E", fontSize: ".9rem" }}>{error}</p>}

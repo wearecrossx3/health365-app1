@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import DietitianActionButtons from "../DietitianActionButtons";
 import MessageBox, { MB_CSS } from "./MessageBox";
+import { feeBelowSuggested } from "@/lib/fee";
 
 export type DtRow = {
   id: string; name: string; email: string; phone: string;
@@ -113,7 +114,7 @@ export default function DietitianList({ rows }: { rows: DtRow[] }) {
                 : <span className="dl-av">{(r.name || "?")[0].toUpperCase()}</span>}
               <span className="dl-t">
                 <b>{r.name}</b>
-                <small>{[r.location, r.experienceYears ? `${r.experienceYears} yrs` : "", r.feeText ? `Fee ${r.feeText}` : ""].filter(Boolean).join(" · ")}</small>
+                <small>{[r.location, r.experienceYears ? `${r.experienceYears} yrs` : "", r.feeText ? `Fee ${r.feeText}${feeBelowSuggested(r.feeText) ? " ⚠️ below ₹1,000" : ""}` : ""].filter(Boolean).join(" · ")}</small>
               </span>
               <span className="dl-right">
                 <span className={"dl-pill " + STATUS[r.status][1]}>{STATUS[r.status][0]}</span>
@@ -129,7 +130,7 @@ export default function DietitianList({ rows }: { rows: DtRow[] }) {
                   <div className="dl-pend">
                     <b>Wants to change (sent {ago(Date.parse(r.pending.at))})</b>
                     <ul>
-                      {r.pending.fee !== undefined && <li>Fee: <s>{r.feeText || "—"}</s> → <b>{r.pending.fee || "(blank)"}</b></li>}
+                      {r.pending.fee !== undefined && <li>Fee: <s>{r.feeText || "—"}</s> → <b>{r.pending.fee || "(blank)"}</b>{feeBelowSuggested(r.pending.fee) && <span style={{ color: "#B45309" }}> ⚠️ below the suggested ₹1,000</span>}</li>}
                       {r.pending.qualification !== undefined && <li>Qualification: <s>{r.qualification || "—"}</s> → <b>{r.pending.qualification}</b></li>}
                       {r.pending.experienceYears !== undefined && <li>Experience: <s>{r.experienceYears} yrs</s> → <b>{r.pending.experienceYears} yrs</b></li>}
                     </ul>

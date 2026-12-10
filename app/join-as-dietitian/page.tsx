@@ -8,6 +8,7 @@ import Reveal from "@/components/Reveal";
 import { useAuthModal } from "@/components/AuthModalProvider";
 import { SPECIALIZATIONS } from "@/lib/dietConditions";
 import DietitianTermsText from "@/components/DietitianTermsText";
+import { SUGGESTED_MIN_FEE, feeBelowSuggested } from "@/lib/fee";
 
 const LANGUAGES = ["English", "Hindi", "Gujarati"];
 
@@ -160,8 +161,9 @@ export default function JoinAsDietitianPage() {
                   <input value={location} onChange={(e) => setLocation(e.target.value)} placeholder="e.g. Ahmedabad, Gujarat" />
                 </div>
                 <div className="field">
-                  <label>Consultation fee <span style={{ fontWeight: 400, color: "var(--ink-soft)" }}>— optional, shown as a range</span></label>
-                  <input value={fee} onChange={(e) => setFee(e.target.value)} placeholder="e.g. ₹500–800 per session" />
+                  <label>Consultation fee <span style={{ fontWeight: 400, color: "var(--ink-soft)" }}>— per session</span></label>
+                  <input value={fee} onChange={(e) => setFee(e.target.value)} placeholder={`e.g. ₹${SUGGESTED_MIN_FEE.toLocaleString("en-IN")}–1,500 per session`} />
+                  <p style={{ margin: "6px 0 0", fontSize: 13, color: feeBelowSuggested(fee) ? "#B45309" : "var(--ink-soft)" }}>{feeBelowSuggested(fee) ? "⚠️ That's below the ₹1,000 Health365 suggests. Clients value expert guidance, so a fair fee helps you and the platform." : "💡 Health365 suggests ₹1,000 or more per consultation."}</p>
                 </div>
                 <div className="field">
                   <label>About you <span style={{ fontWeight: 400, color: "var(--ink-soft)" }}>— optional</span></label>

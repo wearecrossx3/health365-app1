@@ -6,6 +6,7 @@ import PlanBuilder, { Plan, ClientInfo } from "../(dashboard)/plan-generator/Pla
 import WeightChart, { WeightPoint } from "@/components/WeightChart";
 import { TPL, fillTpl, Lang } from "@/lib/chatTemplates";
 import DietitianTermsText from "@/components/DietitianTermsText";
+import { SUGGESTED_MIN_FEE, feeBelowSuggested } from "@/lib/fee";
 
 type Profile = { goal: string; conditions: string[]; diet: string } | null;
 type Row = { id: string; clientName: string; date: string; time: string; status: string; open: boolean; unread: number; lastText: string; lastFrom: string; lastAt: number; outcome: string; bookedAt?: number; pay?: Pay | null; profile: Profile };
@@ -697,7 +698,7 @@ function EditProfile({ onBack, onPhoto }: { onBack: () => void; onPhoto: (u: str
             <h3 className="dta-sec" style={{ marginTop: 24 }}>Needs approval</h3>
             <p className="dta-sub" style={{ marginTop: 0 }}>Changes here go live after the Health365 team checks them.</p>
             {p.pending && <p className="dta-wait">⏳ Waiting for approval: {[p.pending.fee !== undefined && `fee ${p.pending.fee || "(blank)"}`, p.pending.qualification && `qualification ${p.pending.qualification}`, p.pending.experienceYears !== undefined && `${p.pending.experienceYears} years`].filter(Boolean).join(", ")}</p>}
-            <label className="dta-f"><span>Fee per consultation</span><input value={p.fee} maxLength={60} onChange={(e) => set("fee", e.target.value)} placeholder="e.g. ₹800" /></label>
+            <label className="dta-f"><span>Fee per consultation</span><input value={p.fee} maxLength={60} onChange={(e) => set("fee", e.target.value)} placeholder={`e.g. ₹${SUGGESTED_MIN_FEE.toLocaleString("en-IN")}`} /><small style={{ display: "block", marginTop: 6, fontSize: 12.5, color: feeBelowSuggested(p.fee) ? "#B45309" : "var(--mute)" }}>{feeBelowSuggested(p.fee) ? "⚠️ That's below the ₹1,000 Health365 suggests. Clients value expert guidance, so a fair fee helps you and the platform." : "💡 Health365 suggests ₹1,000 or more per consultation."}</small></label>
             <label className="dta-f"><span>Qualification</span><input value={p.qualification} maxLength={120} onChange={(e) => set("qualification", e.target.value)} /></label>
             <label className="dta-f"><span>Years of experience</span><input type="number" min={0} max={60} value={p.experienceYears} onChange={(e) => set("experienceYears", Number(e.target.value))} /></label>
 
