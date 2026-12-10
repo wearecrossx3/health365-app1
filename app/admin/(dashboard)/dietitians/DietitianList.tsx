@@ -6,10 +6,19 @@ import DietitianActionButtons from "../DietitianActionButtons";
 import MessageBox, { MB_CSS } from "./MessageBox";
 import { feeBelowSuggested } from "@/lib/fee";
 
-// Ready-made WhatsApp message asking a dietitian to raise their fee to the suggested minimum.
-function feeMsg(name: string, fee: string) {
+// Ready-made WhatsApp message telling a dietitian that Health365 has set their fee to the suggested minimum.
+function feeMsg(name: string) {
   const first = (name || "").trim().split(/\s+/)[0] || "there";
-  return `Hi ${first}, this is the Health365 team 🌿\n\nThank you for joining Health365 as a dietitian. We noticed your consultation fee is set to ${fee || "a low amount"}.\n\nHealth365 suggests a minimum of ₹1,000 per consultation. Clients value expert, personalised guidance, and a fair fee reflects your experience and keeps the quality of consultations high on the platform.\n\nPlease update your fee to ₹1,000 or more from your dietitian portal → Profile → Fee per consultation. If you have any questions, just reply here.\n\nThank you!\nTeam Health365`;
+  return `Hi ${first}, this is the Health365 team 🌿\n\nThank you for being a part of Health365.\n\nHealth365 keeps a minimum consultation fee of ₹1,000, so we have updated your fee to ₹1,000 per consultation. Clients value expert, personalised guidance, and a fair fee reflects your experience and keeps the quality of consultations high on the platform.\n\nYou don't need to do anything. If you have any questions, just reply here.\n\nThank you!\nTeam Health365`;
+}
+
+// Sets the fee to ₹1,000 and opens WhatsApp with the message (the tab is opened first so the browser doesn't block it).
+async function setMinFeeAndSend(id: string, name: string, ph: string, done: () => void) {
+  const w = ph ? window.open("", "_blank") : null;
+  const r = await fetch("/api/admin/dietitians", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "setFee", id, fee: "₹1,000" }) }).catch(() => null);
+  if (!r || !r.ok) { if (w) w.close(); alert("Couldn't update the fee. Please try again."); return; }
+  if (w) w.location.href = `https://wa.me/91${ph}?text=${encodeURIComponent(feeMsg(name))}`;
+  done();
 }
 
 
@@ -164,10 +173,10 @@ export default function DietitianList({ rows }: { rows: DtRow[] }) {
                 {(feeBelowSuggested(r.feeText) || feeBelowSuggested(r.pending?.fee)) && (
                   <div style={{ margin: "12px 0 4px", padding: "12px 14px", borderRadius: 12, background: "#FFF7E6", border: "1px solid #F5D9A8" }}>
                     <b style={{ display: "block", fontSize: 14, color: "#8A4B12" }}>⚠️ Fee is below the suggested ₹1,000</b>
-                    <small style={{ display: "block", margin: "4px 0 10px", color: "#6B5A45" }}>Send them a ready-made WhatsApp message asking to set ₹1,000 or more.</small>
+                    <small style={{ display: "block", margin: "4px 0 10px", color: "#6B5A45" }}>One tap sets their fee to ₹1,000 and opens WhatsApp with a message telling them.</small>
                     <span className="dl-acts">
-                      {ph && <a href={`https://wa.me/91${ph}?text=${encodeURIComponent(feeMsg(r.name, r.pending?.fee || r.feeText))}`} target="_blank" rel="noopener">Send on WhatsApp</a>}
-                      <button onClick={() => copy(feeMsg(r.name, r.pending?.fee || r.feeText), r.id + "fm")}>{copied === r.id + "fm" ? "Copied" : "Copy message"}</button>
+                      <button onClick={() => setMinFeeAndSend(r.id, r.name, ph, () => router.refresh())}>{ph ? "Set ₹1,000 & send on WhatsApp" : "Set ₹1,000"}</button>
+                      <button onClick={() => copy(feeMsg(r.name), r.id + "fm")}>{copied === r.id + "fm" ? "Copied" : "Copy message"}</button>
                     </span>
                   </div>
                 )}
