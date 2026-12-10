@@ -6,6 +6,13 @@ import DietitianActionButtons from "../DietitianActionButtons";
 import MessageBox, { MB_CSS } from "./MessageBox";
 import { feeBelowSuggested } from "@/lib/fee";
 
+// Ready-made WhatsApp message asking a dietitian to raise their fee to the suggested minimum.
+function feeMsg(name: string, fee: string) {
+  const first = (name || "").trim().split(/\s+/)[0] || "there";
+  return `Hi ${first}, this is the Health365 team 🌿\n\nThank you for joining Health365 as a dietitian. We noticed your consultation fee is set to ${fee || "a low amount"}.\n\nHealth365 suggests a minimum of ₹1,000 per consultation. Clients value expert, personalised guidance, and a fair fee reflects your experience and keeps the quality of consultations high on the platform.\n\nPlease update your fee to ₹1,000 or more from your dietitian portal → Profile → Fee per consultation. If you have any questions, just reply here.\n\nThank you!\nTeam Health365`;
+}
+
+
 export type DtRow = {
   id: string; name: string; email: string; phone: string;
   rating?: { avg: number; count: number; recent: { stars: number; comment: string; client: string; at: string }[] };
@@ -154,6 +161,16 @@ export default function DietitianList({ rows }: { rows: DtRow[] }) {
                   </div>
                 </div>
 
+                {(feeBelowSuggested(r.feeText) || feeBelowSuggested(r.pending?.fee)) && (
+                  <div style={{ margin: "12px 0 4px", padding: "12px 14px", borderRadius: 12, background: "#FFF7E6", border: "1px solid #F5D9A8" }}>
+                    <b style={{ display: "block", fontSize: 14, color: "#8A4B12" }}>⚠️ Fee is below the suggested ₹1,000</b>
+                    <small style={{ display: "block", margin: "4px 0 10px", color: "#6B5A45" }}>Send them a ready-made WhatsApp message asking to set ₹1,000 or more.</small>
+                    <span className="dl-acts">
+                      {ph && <a href={`https://wa.me/91${ph}?text=${encodeURIComponent(feeMsg(r.name, r.pending?.fee || r.feeText))}`} target="_blank" rel="noopener">Send on WhatsApp</a>}
+                      <button onClick={() => copy(feeMsg(r.name, r.pending?.fee || r.feeText), r.id + "fm")}>{copied === r.id + "fm" ? "Copied" : "Copy message"}</button>
+                    </span>
+                  </div>
+                )}
                 <h4>Profile</h4>
                 <div className="dl-grid">
                   <div><span>Qualification</span><b>{r.qualification || "—"}</b></div>
