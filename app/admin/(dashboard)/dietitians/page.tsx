@@ -32,6 +32,8 @@ export default async function DietitiansPage() {
         id: d.id,
         name: d.name,
         email: d.email,
+        userId: user ? user.id : "",
+        loginEmail: user?.email || "",
         phone: user?.phone || d.phone || "",
         status: d.status,
         portal: d.portal !== false,

@@ -1,8 +1,9 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { verifySessionCookieValue, ADMIN_SESSION_COOKIE_NAME } from "@/lib/session";
-import { portalDietitian } from "@/lib/portal";
+import { portalDietitian, viewAsDietitian, VIEW_AS_COOKIE } from "@/lib/portal";
 import DietitianApp from "./DietitianApp";
+import ViewAsBar from "./ViewAsBar";
 import { dietitianPwa } from "@/lib/dietitianPwa";
 
 export const metadata = dietitianPwa;
@@ -15,6 +16,8 @@ export const dynamic = "force-dynamic";
 export default async function MyClientsPage() {
   const session = verifySessionCookieValue(cookies().get(ADMIN_SESSION_COOKIE_NAME)?.value);
   if (!session) redirect("/admin/login?next=/admin/my-clients");
+  const va = await viewAsDietitian(session, cookies().get(VIEW_AS_COOKIE)?.value);
+  if (va) return <><ViewAsBar name={va.name} /><DietitianApp /></>;
   if (!(await portalDietitian(session))) redirect("/admin");
   return <DietitianApp />;
 }

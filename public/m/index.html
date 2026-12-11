@@ -1873,7 +1873,7 @@ function renderDtAccount(su){
    <p class="lbl" style="margin-top:${su?'0':'24px'}">Email</p><input class="field" id="aEmail" type="email" autocomplete="email" placeholder="you@example.com" value="${esc(S.email||'')}">
    ${su?`<p class="lbl">Mobile number (WhatsApp)</p><div class="phone"><span>+91</span><input class="field" id="aPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit mobile" oninput="this.value=this.value.replace(/[^0-9]/g,'')"></div>`:''}
    <p class="lbl">${su?'Create a password':'Password'}</p><input class="field" id="aPass" type="password" autocomplete="${su?'new-password':'current-password'}" placeholder="${su?'At least 8 characters':''}">
-   <p class="err" id="aErr"></p>${gBtn()}
+   <p class="err" id="aErr"></p>${su?'':`<button class="link fgt" onclick="openExt(BASE+'/forgot-password?email='+encodeURIComponent(($('#aEmail').value||'').trim()))">${tr('Forgot password?')}</button>`}${gBtn()}
    <button class="link" style="margin-top:14px;width:100%" onclick="DT_MODE=false;authMode='login';renderAccount()">Not a dietitian? Go to the client login</button>`;
   $('#bAcc').textContent=su?'Create account':'Log in';
   $('#accSwitch').textContent=su?'Already a Health365 dietitian? Log in':'New dietitian? Create an account and apply';

@@ -23,7 +23,7 @@ async function setMinFeeAndSend(id: string, name: string, ph: string, done: () =
 
 
 export type DtRow = {
-  id: string; name: string; email: string; phone: string;
+  id: string; name: string; email: string; phone: string; userId: string; loginEmail: string;
   rating?: { avg: number; count: number; recent: { stars: number; comment: string; client: string; at: string }[] };
   status: "pending" | "approved" | "rejected"; portal: boolean;
   qualification: string; experienceYears: number; specializations: string[]; languages: string[];
@@ -165,6 +165,7 @@ export default function DietitianList({ rows }: { rows: DtRow[] }) {
                       <button onClick={() => copy(r.phone, r.id + "p")}>{copied === r.id + "p" ? "Copied" : "Copy"}</button>
                     </span>)}
                   </div>
+                  <LoginTools r={r} ph={ph} />
                   <div className="dl-line"><span>Email</span><b>{r.email}</b>
                     <span className="dl-acts"><a href={`mailto:${r.email}`}>Email</a><button onClick={() => copy(r.email, r.id + "e")}>{copied === r.id + "e" ? "Copied" : "Copy"}</button></span>
                   </div>
@@ -337,5 +338,51 @@ function FeeEdit({ id, fee, onSaved }: { id: string; fee: string; onSaved: () =>
       <small style={{ color: "var(--ink-soft)", fontSize: ".72rem" }}>New bookings use this fee. The dietitian gets a notice in their app.</small>
       {err && <small style={{ color: "#B4442A", fontWeight: 600 }}>{err}</small>}
     </span>
+  );
+}
+
+// Owner tools for a dietitian's login: open their portal (view only) and send a password reset link.
+function LoginTools({ r, ph }: { r: DtRow; ph: string }) {
+  const [busy, setBusy] = useState("");
+  const [link, setLink] = useState("");
+  const [err, setErr] = useState("");
+  const viewAs = async () => {
+    setBusy("view"); setErr("");
+    const res = await fetch("/api/admin/view-as", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: r.id }) }).catch(() => null);
+    if (!res || !res.ok) { setBusy(""); setErr("Couldn't open their portal. Please try again."); return; }
+    window.location.href = "/admin/my-clients";
+  };
+  const reset = async () => {
+    setBusy("reset"); setErr("");
+    const res = await fetch("/api/admin/users/reset-link", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ userId: r.userId }) }).catch(() => null);
+    const j = res ? await res.json().catch(() => ({})) : {};
+    setBusy("");
+    if (!res || !res.ok || !j.link) { setErr(j.error || "Couldn't make a reset link."); return; }
+    setLink(j.link);
+  };
+  const first = (r.name || "").replace(/^(dt\.?|dr\.?)\s+/i, "").split(" ")[0] || "there";
+  const msg = `Hi ${first}, this is the Health365 team 🌿\n\nHere is a link to set a new password for your Health365 dietitian account (${r.loginEmail}):\n${link}\n\nAfter setting it, open the Health365 app → I'm a dietitian → log in with this email and your new password. The link works only once.\n\nTeam Health365`;
+  return (
+    <div className="dl-line" style={{ flexWrap: "wrap" }}>
+      <span>Login</span>
+      <b>{r.loginEmail || "⚠️ No login account linked"}</b>
+      <span className="dl-acts">
+        {r.status === "approved" && <button onClick={viewAs} disabled={!!busy}>{busy === "view" ? "Opening…" : "👁️ Open their portal"}</button>}
+        {r.userId && <button onClick={reset} disabled={!!busy}>{busy === "reset" ? "Making link…" : "🔑 Password reset link"}</button>}
+      </span>
+      {r.loginEmail && r.email && r.loginEmail.toLowerCase() !== r.email.toLowerCase() && (
+        <small style={{ flexBasis: "100%", color: "#B45309", marginTop: 4 }}>They must log in with {r.loginEmail}, not {r.email}.</small>
+      )}
+      {err && <small style={{ flexBasis: "100%", color: "#B3261E", marginTop: 4 }}>{err}</small>}
+      {link && (
+        <span style={{ flexBasis: "100%", marginTop: 6, display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+          <small style={{ color: "var(--ink-soft)" }}>One-time link ready.</small>
+          <span className="dl-acts">
+            {ph && <a href={`https://wa.me/91${ph}?text=${encodeURIComponent(msg)}`} target="_blank" rel="noopener">Send on WhatsApp</a>}
+            <button onClick={() => navigator.clipboard?.writeText(link).catch(() => {})}>Copy link</button>
+          </span>
+        </span>
+      )}
+    </div>
   );
 }

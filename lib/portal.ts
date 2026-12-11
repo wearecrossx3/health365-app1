@@ -37,3 +37,16 @@ export async function dietitianInfo(id: string): Promise<{ name: string; email: 
 
 export const isDietitianApp = (ua: string | null) => !!ua && ua.includes("Health365Dietitian");
 export const isOwnerApp = (ua: string | null) => !!ua && ua.includes("Health365Admin");
+
+// Owner "view as dietitian": the super admin can open a joined dietitian's portal
+// (view only) without their password. Set from Admin › Dietitians, lasts 2 hours.
+export const VIEW_AS_COOKIE = "h365_viewas";
+export async function viewAsDietitian(session: SessionPayload | null, cookieVal: string | undefined): Promise<{ id: string; name: string } | null> {
+  if (!session || !cookieVal) return null;
+  const access = await getAdminAccess(session);
+  if (!access.isSuperAdmin) return null;
+  const id = String(cookieVal).replace(/[^A-Za-z0-9_-]/g, "").slice(0, 80);
+  if (id === OWN_DT) return { id, name: (await dietitianInfo(OWN_DT)).name };
+  const d = await getDietitianApplicationById(id).catch(() => null);
+  return d ? { id: d.id, name: d.name } : null;
+}

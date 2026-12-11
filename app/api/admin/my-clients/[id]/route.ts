@@ -25,9 +25,9 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
   if ("err" in r) return r.err;
   const { a, me } = r;
   const [msgs, meta, consults, plans, weights] = await Promise.all([listMessages(a.id), getMeta(a.id), getConsultationsForUser(a.userId), listUserPlans(a.userId), weightLog(a.userId).catch(() => [])]);
-  await markRead(a.id, "dietitian");
+  if (!me.viewOnly) await markRead(a.id, "dietitian");
   const c = consults.sort((x, y) => Date.parse(y.createdAt) - Date.parse(x.createdAt))[0];
-  await logActivity(me.dietitianId, `Opened chat with ${firstName(a.userName)} (${a.date})`);
+  if (!me.viewOnly) await logActivity(me.dietitianId, `Opened chat with ${firstName(a.userName)} (${a.date})`);
   return NextResponse.json({
     thread: { id: a.id, client: firstName(a.userName), date: a.date, time: a.time, status: a.status, open: chatOpen(a), planOk: planAllowed(a), note: meta.note, outcome: meta.outcome, pay: a.payment ? { status: a.payment.status, amount: a.payment.amount, utr: a.payment.utr } : null },
     suggest: suggestFromConsultation(c),

@@ -44,7 +44,10 @@ export async function getAdminAccess(session: SessionPayload | null): Promise<Ad
     }
     return { allowed: false, isSuperAdmin: false, permissions: [] };
   }
-  return { allowed: true, isSuperAdmin: false, permissions: account.permissions.filter(_isValidPermission) };
+  // A team login that is also an approved dietitian keeps their own Dietitian portal too.
+  const dt = session.userId ? await getDietitianApplicationByUserId(session.userId).catch(() => null) : null;
+  const dtOk = !!dt && dt.status === "approved" && dt.portal !== false && dt.id !== "dr-astha";
+  return { allowed: true, isSuperAdmin: false, permissions: account.permissions.filter(_isValidPermission), ...(dtOk ? { dietitianId: dt!.id } : {}) };
 }
 
 // Convenience wrapper for the common case of gating one page or API
