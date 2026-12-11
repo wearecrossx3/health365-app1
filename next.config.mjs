@@ -6,6 +6,15 @@ const nextConfig = {
   async rewrites() {
     return [{ source: "/m", destination: "/m/index.html" }];
   },
+  // Short links for sharing: thehealth365.in/get → Play Store, thehealth365.in/join → dietitian sign-up.
+  async redirects() {
+    const play = "https://play.google.com/store/apps/details?id=com.frontpagestudios.health365";
+    return [
+      { source: "/get", destination: play, permanent: false },
+      { source: "/download", destination: play, permanent: false },
+      { source: "/join", destination: "/join-as-dietitian", permanent: false },
+    ];
+  },
   async headers() {
     return [
       {
