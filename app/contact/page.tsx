@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import ContactForm from "./ContactForm";
+import { LEGAL_NAME, BUSINESS_PHONE, BUSINESS_PHONE_TEL } from "@/lib/business";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -20,6 +21,12 @@ export default async function ContactPage() {
             <p style={{ marginTop: 14, fontSize: "1.02rem", color: "var(--ink-soft)" }}>
               Questions about a consultation, a booking, or joining as a dietitian — send us a message and we&apos;ll get back to you. Forgot your password? Pick &ldquo;Forgot password&rdquo; below.
             </p>
+          </div>
+
+          <div style={{ marginBottom: 28, padding: "16px 18px", border: "1px solid var(--line)", borderRadius: 14, background: "var(--paper)", fontSize: ".95rem", lineHeight: 1.7 }}>
+            <b>Business details</b><br />
+            Health365 is owned and operated by <b>{LEGAL_NAME}</b><br />
+            Phone / WhatsApp: <a href={`tel:${BUSINESS_PHONE_TEL}`} style={{ color: "var(--teal-deep)", fontWeight: 600 }}>{BUSINESS_PHONE}</a>
           </div>
 
           <ContactForm />

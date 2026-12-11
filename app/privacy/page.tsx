@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
+import { LEGAL_NAME, BUSINESS_PHONE, BUSINESS_PHONE_TEL } from "@/lib/business";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
@@ -130,13 +131,12 @@ export default function PrivacyPage() {
               Questions about this policy or your data? Reach out via our{" "}
               <a href="/contact" style={{ color: "var(--teal-deep)", fontWeight: 600 }}>Contact page</a>.
             </p>
+            <p style={{ marginTop: 10 }}>
+              Health365 is owned and operated by <b>{LEGAL_NAME}</b>. Phone / WhatsApp:{" "}
+              <a href={`tel:${BUSINESS_PHONE_TEL}`} style={{ color: "var(--teal-deep)", fontWeight: 600 }}>{BUSINESS_PHONE}</a>.
+            </p>
           </Section>
 
-          <p style={{ fontSize: ".82rem", color: "var(--ink-soft)", borderTop: "1px solid var(--line)", paddingTop: 20, marginTop: 20 }}>
-            This is a general-purpose privacy policy template. Before launch, please have it reviewed by a
-            lawyer familiar with Indian data protection law (including the DPDP Act) to make sure it fully
-            reflects how Health365 actually operates.
-          </p>
         </div>
       </main>
 

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import Logo from "./Logo";
 import NewsletterPanel from "./NewsletterPanel";
+import { LEGAL_NAME, BUSINESS_PHONE, BUSINESS_PHONE_TEL } from "@/lib/business";
 
 const ICON_STYLE = {
   width: 34, height: 34, borderRadius: "50%", border: "1px solid var(--line)",
@@ -131,7 +132,7 @@ export default function SiteFooter() {
         </div>
 
         <div style={{ marginTop: 32, paddingTop: 20, borderTop: "1px solid var(--line)", display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 10 }}>
-          <span style={{ fontSize: ".78rem", color: "var(--ink-soft)" }}>© 2026 Health365. General nutrition guidance, not a medical diagnosis.</span>
+          <span style={{ fontSize: ".78rem", color: "var(--ink-soft)" }}>© 2026 Health365 · Owned and operated by {LEGAL_NAME} · <a href={`tel:${BUSINESS_PHONE_TEL}`} style={{ color: "inherit" }}>{BUSINESS_PHONE}</a>. General nutrition guidance, not a medical diagnosis.</span>
           <span style={{ fontSize: ".78rem", color: "var(--ink-soft)" }}>Made with ❤️ by FrontpageStudios</span>
         </div>
       </div>
