@@ -79,7 +79,8 @@ async function sendWebPush(payload: PushPayload): Promise<void> {
 function waAlertText(title: string): string {
   const t = title.toLowerCase();
   const what =
-    t.includes("test") ? "🔔 Test alert — WhatsApp alerts are working"
+    t.includes("payout") ? "🏦 New dietitian payout request"
+    : t.includes("test") ? "🔔 Test alert — WhatsApp alerts are working"
     : t.includes("password") ? "🔑 Password reset request"
     : t.includes("paid") || title.includes("💰") ? "💰 New paid consultation / booking"
     : t.includes("appointment") ? "📅 New appointment booked"

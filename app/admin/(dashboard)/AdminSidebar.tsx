@@ -24,6 +24,7 @@ export const NAV = [
   { href: "/admin/foods", label: "Food Database", icon: "🥦", permission: "foods" },
   { href: "/admin/payments", label: "Payments", icon: "💳", permission: "dashboard" },
   { href: "/admin/dietitians", label: "Dietitians", icon: "👩‍⚕️", permission: "dashboard" },
+  { href: "/admin/payouts", label: "Dietitian Payouts", icon: "🏦", permission: "dashboard" },
   { href: "/admin/consult-chats", label: "Consult Chats", icon: "💬", permission: "users" },
   { href: "/admin/my-clients", label: "My Clients", icon: "🩺", permission: "my-clients" },
 ];

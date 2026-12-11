@@ -7,6 +7,7 @@ import WeightChart, { WeightPoint } from "@/components/WeightChart";
 import { TPL, fillTpl, Lang } from "@/lib/chatTemplates";
 import DietitianTermsText from "@/components/DietitianTermsText";
 import { SUGGESTED_MIN_FEE, feeBelowSuggested } from "@/lib/fee";
+import PayoutCard from "./PayoutCard";
 
 type Profile = { goal: string; conditions: string[]; diet: string } | null;
 type Row = { id: string; clientName: string; date: string; time: string; status: string; open: boolean; unread: number; lastText: string; lastFrom: string; lastAt: number; outcome: string; bookedAt?: number; pay?: Pay | null; profile: Profile };
@@ -227,6 +228,7 @@ export default function DietitianApp() {
               <div><small>All clients</small><b>{earn.total}</b></div>
               <div><small>Your fee</small><b>{earn.fee ? `₹${earn.fee}` : "—"}</b></div>
             </div>
+            <PayoutCard />
             <div className="dta-card"><h3>How it works</h3>
               <ul className="dta-ul">
                 <li>Clients book you in the Health365 app or website.</li>
