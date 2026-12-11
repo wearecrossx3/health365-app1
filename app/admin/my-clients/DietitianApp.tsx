@@ -235,7 +235,7 @@ export default function DietitianApp() {
                 <li>Phone numbers, emails and links are hidden in chat to keep clients and you safe.</li>
               </ul>
             </div>
-            <button className="dta-sw" onClick={() => { location.href = (window as unknown as { AdminApp?: unknown }).AdminApp ? "/api/auth/portal-exit" : "/m/"; }}>Use Health365 as a client<small>Signs you out of the dietitian portal on this phone. Log in again any time with “I&apos;m a dietitian”.</small></button>
+            <button className="dta-sw" onClick={() => { location.href = (window as unknown as { AdminApp?: unknown }).AdminApp ? "/api/auth/portal-exit" : "/m/?client=1"; }}>Use Health365 as a client<small>Signs you out of the dietitian portal on this phone. Log in again any time with “I&apos;m a dietitian”.</small></button>
             <button className="dta-out" onClick={async () => { await fetch("/api/auth/admin-logout", { method: "POST" }); location.href = "/admin/login"; }}>Log out</button>
           </>
         )}

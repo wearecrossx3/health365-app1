@@ -1551,12 +1551,12 @@ const CLOUD_SKIP=['token','user','avatarImg','editing','pendingConsult','appts']
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return null};
 function cloudState(){const o={};for(const k in S)if(!CLOUD_SKIP.includes(k))o[k]=S[k];const cut=dkey(dOff(-180));
   ['food','track'].forEach(k=>{const v=o[k];if(v&&typeof v==='object'&&!Array.isArray(v)){const n={};for(const d in v)if(d>=cut)n[d]=v[d];o[k]=n}});return o}
-function schedPush(){if(!S.token)return;ls('h365dirty','1');clearTimeout(pushT);pushT=setTimeout(pushCloud,4000)}
-async function pushCloud(){clearTimeout(pushT);if(!S.token||!S.onboarded)return false;
+function schedPush(){if(!S.token||S.role==='dt')return;ls('h365dirty','1');clearTimeout(pushT);pushT=setTimeout(pushCloud,4000)}
+async function pushCloud(){clearTimeout(pushT);if(!S.token||!S.onboarded||S.role==='dt')return false;
   const r=await api('/state',{method:'POST',body:{state:cloudState()},timeout:12000});
   if(r.ok){ls('h365dirty',null);ls('h365syncAt',String(r.data.updatedAt||Date.now()))}return r.ok}
 // 'restored' | 'none' (nothing saved yet) | 'kept' (this phone is newer) | 'err'
-async function pullCloud(force){if(!S.token)return'err';const r=await api('/state',{timeout:12000});
+async function pullCloud(force){if(!S.token||S.role==='dt')return'err';const r=await api('/state',{timeout:12000});
   if(!r.ok)return'err';if(!r.data.state)return'none';
   const at=+(ls('h365syncAt')||0);if(!force&&(ls('h365dirty')==='1'||r.data.updatedAt<=at))return'kept';
   const keep={token:S.token,user:S.user,email:S.email||r.data.state.email||'',avatarImg:S.avatarImg,appts:S.appts||[]};
@@ -1578,7 +1578,7 @@ async function loginRestore(email){
   if(S.lang&&S.lang!==LANG&&LANGS.some(l=>l[0]===S.lang))ls('h365lang',S.lang);
   return'restored'}
 async function syncMe(){
-  if(!S.token)return;
+  if(!S.token||S.role==='dt')return;
   const pc=await pullCloud(false);
   if(pc==='restored'){if(S.onboarded&&S.plan&&ENTER[cur])ENTER[cur]()}
   else if(pc==='none'||(pc==='kept'&&ls('h365dirty')==='1'))pushCloud();
@@ -1692,7 +1692,9 @@ setInterval(()=>{const el=$('#bcar');if(!el||cur!=='home'||document.hidden||AP()
 const stack=[];let cur=null;let homeAnim=true,homeAnimAt=0;
 const BAR={splash:['#0E1516',0,'#0E1516',0],intro:['#141e1e',0,'#141e1e',0]};
 const NAVSCR=['home','plan','track','consult','profile'];
+const DT_ONLY=['dthome','splash'];
 function show(id,dir){
+  if(S&&S.role==='dt'&&S.token&&!DT_ONLY.includes(id)){id='dthome';stack.length=0;stack.push('dthome');if(cur==='dthome')return}
   const el=document.getElementById(id);if(!el)return;
   if(id!=='scan'&&typeof stopCam==='function')stopCam();
   if(cur)document.getElementById(cur).classList.remove('on');
@@ -1891,7 +1893,8 @@ async function submitDtAuth(){
   const r=su?await api('/auth/signup',{method:'POST',auth:false,body:{name,email,phone,password:pass}}):await api('/auth/login',{method:'POST',auth:false,body:{email,password:pass}});
   busy(b,false,su?'Create account':'Log in');
   if(!r.ok){if(r.data.code==='exists'){authMode='login';renderAccount();$('#aEmail').value=email;$('#aErr').textContent='You already have an account — please log in.';return}err.textContent=r.data.error||'Something went wrong — please try again.';return}
-  S.token=r.data.token;S.user=r.data.user;S.email=email;if(phone)S.phone=phone;S.role='dt';save();try{syncAuth()}catch(e){}
+  if(S.role!=='dt'&&S.token){try{localStorage.setItem('h365client',JSON.stringify({token:S.token,user:S.user,email:S.email}))}catch(e){}}
+  clearTimeout(pushT);S.token=r.data.token;S.user=r.data.user;S.role='dt';save();try{syncAuth()}catch(e){}
   dtHome();openPortal()}
 async function openPortal(){
   if(!S.token){DT_MODE=true;authMode='login';go('account');return}
@@ -1904,14 +1907,15 @@ window.__portalClosed=function(why){
   let sw=false;try{sw=localStorage.getItem('h365dtsw')==='1';localStorage.removeItem('h365dtsw')}catch(e){}
   if(sw)return; // we closed the portal ourselves after a normal sign-in
   if(why!=='logout'&&S.role==='dt'&&S.token){dtHome();return}
-  if(why==='logout'){S.role='';S.token='';S.user=null;save();try{syncAuth()}catch(e){}DT_MODE=false;authMode='login';go('account');toast('Logged out of the dietitian portal')}};
+  if(why==='logout'){S.role='';S.token='';S.user=null;save();try{syncAuth()}catch(e){}DT_MODE=true;authMode='login';reset('account');toast('Logged out of the dietitian portal')}};
 // Normal (client) sign-in: leave dietitian mode, and end a saved portal session on this phone
 // so the app stops opening the dietitian portal on every start.
 
 // Signed in as a dietitian: the app opens the portal; this screen is what's under it.
 function dtHome(){const n=(S.user&&S.user.name)||'';$('#dthName').textContent=n?('Hi, '+n.split(' ')[0]):tr('Dietitian portal');reset('dthome')}
-function dtUseClient(){leaveDt();S.token='';S.user=null;save();try{syncAuth()}catch(e){}DT_MODE=false;authMode='login';reset(S.onboarded&&S.plan?'home':'intro');if(!(S.onboarded&&S.plan))go('account');toast(tr('Log in with your client account'))}
-function dtLogout(){leaveDt();S.token='';S.user=null;save();try{syncAuth()}catch(e){}DT_MODE=false;reset('intro');toast(tr('Logged out'))}
+function clientBack(){let c=null;try{c=JSON.parse(localStorage.getItem('h365client')||'null');localStorage.removeItem('h365client')}catch(e){}S.token=c&&c.token||'';S.user=c&&c.user||null;if(c&&c.email)S.email=c.email;save();try{syncAuth()}catch(e){}return !!S.token}
+function dtUseClient(){leaveDt();const back=clientBack();DT_MODE=false;authMode='login';if(back&&S.onboarded&&S.plan){reset('home');syncMe();toast(tr('Switched to your client account'))}else{reset(S.onboarded&&S.plan?'home':'intro');if(!back)go('account');toast(tr('Log in with your client account'))}}
+function dtLogout(){leaveDt();try{localStorage.removeItem('h365client')}catch(e){}S.token='';S.user=null;save();try{syncAuth()}catch(e){}DT_MODE=false;reset('intro');toast(tr('Logged out'))}
 function leaveDt(){S.role='';DT_MODE=false;save();try{localStorage.removeItem('h365dtg')}catch(e){}
   try{if(hasA()&&typeof Android.dtOpen==='function'&&Android.dtOpen()&&typeof Android.openPortal==='function'){localStorage.setItem('h365dtsw','1');Android.openPortal(WEBSITE+'/api/auth/portal-exit')}}catch(e){}}
 setTimeout(function(){try{if(S.role==='dt'&&S.token){if(!(hasA()&&typeof Android.dtOpen==='function'&&Android.dtOpen()))openPortal()}}catch(e){}},600);
@@ -1927,7 +1931,7 @@ async function submitAuth(){
   const r=su?await api('/auth/signup',{method:'POST',auth:false,body:{name:(S.name+' '+S.last).trim()||email.split('@')[0],email,phone,password:pass,ref:($('#aRef')&&$('#aRef').value||'').trim()}}):await api('/auth/login',{method:'POST',auth:false,body:{email,password:pass}});
   busy(b,false,su?'Create account':'Log in');
   if(!r.ok){if(r.data.code==='exists'){authMode='login';renderAccount();$('#aEmail').value=email;$('#aErr').textContent='You already have an account — please log in.';return}err.textContent=r.data.error||'Something went wrong — please try again.';return}
-  S.token=r.data.token;S.user=r.data.user;S.email=email;if(phone)S.phone=phone;save();leaveDt();
+  S.token=r.data.token;S.user=r.data.user;S.email=email;if(phone)S.phone=phone;S.role='';save();try{localStorage.removeItem('h365client')}catch(e){}leaveDt();
   if(su){if(r.data.referredBy)setTimeout(()=>toast(tr('Invite code added — you and {0} both get a free 7-day plan 🎁').replace('{0}',r.data.referredBy)),1500);finishOnboarding();return}
   await afterLogin(email,b);
 }
@@ -2992,9 +2996,10 @@ function googleStart(){const u=BASE+'/api/auth/google?app=1';try{if(hasA()&&type
 async function googleDone(o){const p=o.slice(6);if(p.startsWith('error')){toast('Google sign-in was cancelled');return}
   toast('Signing you in…');const r=await api('/auth/google',{method:'POST',auth:false,body:{code:p}});
   if(!r.ok){toast(r.data.error||'Google sign-in didn’t work — please try again.');return}
-  S.token=r.data.token;S.user=r.data.user;S.email=r.data.user.email;if(r.data.user.phone&&!S.phone)S.phone=r.data.user.phone;save();
   let dtg=false;try{dtg=localStorage.getItem('h365dtg')==='1'}catch(e){}
-  if(DT_MODE||dtg){DT_MODE=true;S.role='dt';save();try{syncAuth()}catch(e){}dtHome();openPortal();return}
+  if(DT_MODE||dtg){if(S.role!=='dt'&&S.token){try{localStorage.setItem('h365client',JSON.stringify({token:S.token,user:S.user,email:S.email}))}catch(e){}}clearTimeout(pushT);S.token=r.data.token;S.user=r.data.user;DT_MODE=true;S.role='dt';save();try{syncAuth()}catch(e){}dtHome();openPortal();return}
+  S.token=r.data.token;S.user=r.data.user;S.email=r.data.user.email;if(r.data.user.phone&&!S.phone)S.phone=r.data.user.phone;save();
+  try{localStorage.removeItem('h365client')}catch(e){}
   leaveDt();
   if(cur!=='account'){authMode='login';go('account')}
   await afterLogin(S.email,$('#bAcc'))}
@@ -3010,11 +3015,12 @@ try{if(hasA()&&typeof Android.insets==='function'){const v=String(Android.insets
 // 1.0.6 → 1.0.7: people who already had a plan have used their free 7-day plan; give them a fresh week to start
 if(S.plan&&S.free7Used===undefined){S.free7Used=true;if(!S.plan.dt)S.plan.made=dkey();save()}
 normTrack();
+try{if(/[?&]client=1/.test(location.search)&&S.role==='dt'){S.role='';DT_MODE=false;clientBack();history.replaceState(null,'',location.pathname)}}catch(e){}
 reset('splash');
 refreshRemote();loadFoods();
 setTimeout(()=>{S.role==='dt'&&S.token?dtHome():S.onboarded&&S.plan?reset('home'):reset('intro');syncMe();syncNotif();__widgetSync();
   try{if(hasA()&&typeof Android.takeOpen==='function'){const o=Android.takeOpen();if(o&&(o.startsWith('gauth:')||(S.onboarded&&S.plan)))setTimeout(()=>__openFrom(o),300)}}catch(e){}
-  if(S.onboarded&&S.plan){checkBadges(true);setTimeout(maybeAutoPopup,3200)}
+  if(S.onboarded&&S.plan&&S.role!=='dt'){checkBadges(true);setTimeout(maybeAutoPopup,3200)}
   setTimeout(()=>{api('/ping',{method:'POST',body:{did:did(),version:appVer()}});nativeCrash()},2500)},1700);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshRemote();syncMe()}else if(S.token&&ls('h365dirty')==='1')pushCloud()});
 
