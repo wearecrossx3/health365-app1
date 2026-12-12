@@ -106,12 +106,46 @@ export default function ConsultChats() {
               setSel(null); load();
             }}>🗑 Delete booking</button>
           </div>
+          <TransferBox row={sel} dts={dts} onDone={(id, name) => { setSel({ ...sel, dietitianId: id, dietitianName: name }); load(); }} />
           <ConsultChatPanel threadId={sel.id} loadUrl={`/api/admin/consult-chats/${sel.id}`} me="team" canSend showOriginals
             names={{ client: sel.clientName, dietitian: sel.dietitianName }}
             send={(b) => fetch(`/api/admin/consult-chats/${sel.id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) }).then((r) => r.json().then((d) => ({ ok: r.ok, ...d })))} />
           <p className="text-sm" style={{ color: "var(--ink-soft)" }}>Messages you send here show as “Health365 team” to both of them.</p>
         </div>
       )}
+    </div>
+  );
+}
+
+// Move this client's consultation, with its chat history, to another dietitian.
+function TransferBox({ row, dts, onDone }: { row: Row; dts: Dt[]; onDone: (id: string, name: string) => void }) {
+  const [to, setTo] = useState("");
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  const opts = [{ id: "dr-astha", name: "Dt. Astha (Health365)" }, ...dts.filter((d) => d.portal).map((d) => ({ id: d.id, name: d.name }))].filter((d) => d.id !== row.dietitianId);
+  const go = async () => {
+    const t = opts.find((o) => o.id === to);
+    if (!t || !confirm(`Move ${row.clientName}'s consultation from ${row.dietitianName} to ${t.name}?\n\nThe chat history moves too. ${row.clientName}, ${t.name} and ${row.dietitianName} are told.`)) return;
+    setBusy(true);
+    const r = await fetch("/api/admin/consult-chats", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "transfer", id: row.id, to, note }) }).catch(() => null);
+    const j = r ? await r.json().catch(() => ({})) : {};
+    setBusy(false);
+    if (!r || !r.ok) { alert(j.error || "Couldn't move it. Please try again."); return; }
+    setTo(""); setNote("");
+    onDone(j.dietitianId, j.dietitianName);
+  };
+  return (
+    <div className="panel" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+      <b style={{ fontSize: ".95rem" }}>🔄 Transfer to another dietitian</b>
+      <p className="text-sm" style={{ color: "var(--ink-soft)", margin: 0 }}>For urgent or difficult cases. The client keeps their chat history and the new dietitian continues from here.</p>
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        <select value={to} onChange={(e) => setTo(e.target.value)} style={{ flex: "1 1 220px", padding: "9px 10px", borderRadius: 10, border: "1px solid var(--line)" }}>
+          <option value="">Choose dietitian…</option>
+          {opts.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+        </select>
+        <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Note for the new dietitian (optional)" style={{ flex: "2 1 260px", padding: "9px 10px", borderRadius: 10, border: "1px solid var(--line)" }} />
+        <button className="pill" disabled={!to || busy} onClick={go} style={{ padding: "8px 16px", background: "#1E2B31", color: "#fff", opacity: !to || busy ? 0.5 : 1 }}>{busy ? "Moving…" : "Transfer"}</button>
+      </div>
     </div>
   );
 }

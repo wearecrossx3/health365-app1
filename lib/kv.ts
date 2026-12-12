@@ -257,6 +257,17 @@ export async function createAppointment(a: Appointment): Promise<void> {
   await client().lpush(dietitianAppointmentsKey(a.dietitianId), a.id);
 }
 
+/** Move a booking (with its whole chat) to another dietitian. */
+export async function transferAppointment(id: string, toId: string, toName: string): Promise<Appointment | null> {
+  const a = await getJSON<Appointment>(appointmentKey(id));
+  if (!a) return null;
+  await client().lrem(dietitianAppointmentsKey(a.dietitianId), 0, id);
+  await client().lpush(dietitianAppointmentsKey(toId), id);
+  const moved: Appointment = { ...a, dietitianId: toId, dietitianName: toName };
+  await setJSON(appointmentKey(id), moved);
+  return moved;
+}
+
 export async function getAppointmentsForUser(userId: string): Promise<Appointment[]> {
   const ids = await client().lrange(userAppointmentsKey(userId), 0, -1);
   if (ids.length === 0) return [];
