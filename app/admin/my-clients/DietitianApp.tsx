@@ -625,7 +625,8 @@ function EditProfile({ onBack, onPhoto }: { onBack: () => void; onPhoto: (u: str
 
   useEffect(() => {
     fetch("/api/admin/my-clients/profile", { cache: "no-store" }).then((r) => r.json()).then((j) => {
-      if (j.own) { setOwn(true); return; }
+      if (j.own) setOwn(true);
+      if (!j.profile) return;
       const pr: Prof = j.profile;
       // Show the values waiting for approval, so saving again keeps the request.
       if (pr.pending) setP({ ...pr, qualification: pr.pending.qualification ?? pr.qualification, experienceYears: pr.pending.experienceYears ?? pr.experienceYears, fee: pr.pending.fee ?? pr.fee });
@@ -675,8 +676,7 @@ function EditProfile({ onBack, onPhoto }: { onBack: () => void; onPhoto: (u: str
     <>
       <div className="dta-top"><button className="dta-back" onClick={onBack}>‹</button><div><b>Edit profile</b><small>What clients see when they book you</small></div></div>
       <div className="dta-sc dta-ep">
-        {own && <p className="dta-empty">Your profile is managed by the Health365 team in Admin › Settings.</p>}
-        {!own && !p && !err && <p className="dta-empty">Loading…</p>}
+        {!p && !err && <p className="dta-empty">Loading…</p>}
         {msg && <p className="dta-msg">{msg}</p>}
         {err && <p className="dta-terr">{err}</p>}
         {p && (
@@ -692,13 +692,13 @@ function EditProfile({ onBack, onPhoto }: { onBack: () => void; onPhoto: (u: str
             </div>
 
             <label className="dta-f"><span>About you</span><textarea rows={4} maxLength={800} value={p.about} onChange={(e) => set("about", e.target.value)} placeholder="A short bio clients will read before booking." /></label>
-            <label className="dta-f"><span>Mobile number (WhatsApp)</span><input type="tel" inputMode="numeric" maxLength={14} value={p.phone || ""} onChange={(e) => set("phone", e.target.value)} placeholder="e.g. 98765 43210" /></label>
+            {!own && <label className="dta-f"><span>Mobile number (WhatsApp)</span><input type="tel" inputMode="numeric" maxLength={14} value={p.phone || ""} onChange={(e) => set("phone", e.target.value)} placeholder="e.g. 98765 43210" /></label>}
             <label className="dta-f"><span>City</span><input value={p.location} maxLength={80} onChange={(e) => set("location", e.target.value)} /></label>
             <div className="dta-f"><span>Languages</span><div className="dta-chips wrap">{opts.languages.map((l) => <button key={l} className={p.languages.includes(l) ? "on" : ""} onClick={() => tog("languages", l)}>{l}</button>)}</div></div>
             <div className="dta-f"><span>Specialities</span><div className="dta-chips wrap">{opts.specializations.map((l) => <button key={l} className={p.specializations.includes(l) ? "on" : ""} onClick={() => tog("specializations", l)}>{l}</button>)}</div></div>
 
-            <h3 className="dta-sec" style={{ marginTop: 24 }}>Needs approval</h3>
-            <p className="dta-sub" style={{ marginTop: 0 }}>Changes here go live after the Health365 team checks them.</p>
+            {!own && <><h3 className="dta-sec" style={{ marginTop: 24 }}>Needs approval</h3>
+            <p className="dta-sub" style={{ marginTop: 0 }}>Changes here go live after the Health365 team checks them.</p></>}
             {p.pending && <p className="dta-wait">⏳ Waiting for approval: {[p.pending.fee !== undefined && `fee ${p.pending.fee || "(blank)"}`, p.pending.qualification && `qualification ${p.pending.qualification}`, p.pending.experienceYears !== undefined && `${p.pending.experienceYears} years`].filter(Boolean).join(", ")}</p>}
             <label className="dta-f"><span>Fee per consultation</span><input value={p.fee} maxLength={60} onChange={(e) => set("fee", e.target.value)} placeholder={`e.g. ₹${SUGGESTED_MIN_FEE.toLocaleString("en-IN")}`} /><small style={{ display: "block", marginTop: 6, fontSize: 12.5, color: feeBelowSuggested(p.fee) ? "#B45309" : "var(--mute)" }}>{feeBelowSuggested(p.fee) ? "⚠️ That's below the ₹1,000 Health365 suggests. Clients value expert guidance, so a fair fee helps you and the platform." : "💡 Health365 suggests ₹1,000 or more per consultation."}</small></label>
             <label className="dta-f"><span>Qualification</span><input value={p.qualification} maxLength={120} onChange={(e) => set("qualification", e.target.value)} /></label>

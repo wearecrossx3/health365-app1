@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { dietitianFromRequest } from "@/lib/dietitianGuard";
-import { getDietitianApplicationById, createOrUpdateDietitianApplication, getUserById, setUserPhone } from "@/lib/kv";
+import { getDietitianApplicationById, createOrUpdateDietitianApplication, getUserById, setUserPhone, getSiteContent, setSiteContent } from "@/lib/kv";
+import { OWN_DT } from "@/lib/portal";
 import { SPECIALIZATIONS } from "@/lib/dietConditions";
 import { logActivity } from "@/lib/consultChat";
 import { sendPushToAdmins } from "@/lib/push";
@@ -13,6 +14,24 @@ export const dynamic = "force-dynamic";
 
 const LANGUAGES = ["English", "Hindi", "Gujarati"];
 const txt = (v: unknown, n: number) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, n);
+const split = (s: string) => String(s || "").split(",").map((x) => x.trim()).filter(Boolean);
+
+// Dt. Astha (Health365's own dietitian): her profile lives in the site content
+// (same fields as Admin › Site Content), and her changes go live at once.
+async function asthaView() {
+  const c = await getSiteContent();
+  const specs = split(c.asthaSpecializations), langs = split(c.asthaLanguages);
+  return {
+    profile: {
+      phone: "", name: c.asthaName, photoUrl: c.asthaPhotoUrl || "", qualification: c.asthaQualifications || "",
+      experienceYears: Number(c.asthaExperienceYears) || 0, specializations: specs, languages: langs,
+      location: c.asthaLocation || "", fee: c.asthaFee || "", about: c.asthaBio || "", pending: null,
+    },
+    specializations: [...new Set([...SPECIALIZATIONS, ...specs])],
+    languages: [...new Set([...LANGUAGES, ...langs])],
+    own: true,
+  };
+}
 
 function view(d: NonNullable<Awaited<ReturnType<typeof getDietitianApplicationById>>>, phone = "") {
   return {
@@ -26,6 +45,8 @@ function view(d: NonNullable<Awaited<ReturnType<typeof getDietitianApplicationBy
 export async function GET(req: NextRequest) {
   const me = await dietitianFromRequest(req);
   if (!me) return NextResponse.json({ error: "Not authorized." }, { status: 403 });
+  const rt0 = me.dietitianId === OWN_DT ? await ratingsFor(me.dietitianId).catch(() => ({ avg: 0, count: 0, recent: [] })) : null;
+  if (rt0) return NextResponse.json({ ...(await asthaView()), rating: { avg: rt0.avg, count: rt0.count, recent: rt0.recent.map((x) => ({ stars: x.stars, comment: x.comment, client: x.client })) } });
   const d = await getDietitianApplicationById(me.dietitianId);
   const rt = await ratingsFor(me.dietitianId).catch(() => ({ avg: 0, count: 0, recent: [] }));
   const rating = { avg: rt.avg, count: rt.count, recent: rt.recent.map((x) => ({ stars: x.stars, comment: x.comment, client: x.client })) };
@@ -37,6 +58,25 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const me = await dietitianFromRequest(req);
   if (!me) return NextResponse.json({ error: "Not authorized." }, { status: 403 });
+  if (me.dietitianId === OWN_DT) {
+    const b = await req.json().catch(() => ({}));
+    const location = txt(b.location, 80);
+    if (!location) return NextResponse.json({ error: "Please add your city." }, { status: 400 });
+    const list = (v: unknown) => (Array.isArray(v) ? v.map((x) => txt(x, 40)).filter(Boolean).slice(0, 25) : []);
+    const c = await getSiteContent();
+    await setSiteContent({
+      ...c,
+      asthaBio: String(b.about ?? "").trim().slice(0, 800) || c.asthaBio,
+      asthaLocation: location,
+      asthaLanguages: list(b.languages).join(", "),
+      asthaSpecializations: list(b.specializations).join(", "),
+      asthaQualifications: txt(b.qualification, 120) || c.asthaQualifications,
+      asthaExperienceYears: String(Math.max(0, Math.min(60, Number(b.experienceYears) || 0))),
+      asthaFee: txt(b.fee, 60),
+    });
+    await logActivity(OWN_DT, "Updated profile").catch(() => {});
+    return NextResponse.json({ ok: true, profile: (await asthaView()).profile, waiting: false });
+  }
   const d = await getDietitianApplicationById(me.dietitianId);
   if (!d) return NextResponse.json({ error: "Your profile is managed by the Health365 team." }, { status: 400 });
   const b = await req.json().catch(() => ({}));
