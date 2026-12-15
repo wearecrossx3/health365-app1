@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script>/*OTA*/(function(B){window.H365_BUILD=B;if(window.__ota||location.protocol!=='file:')return;try{var o=JSON.parse(localStorage.getItem('h365ota')||'null');if(!o||!o.html||!(o.b>B))return;if(+localStorage.getItem('h365ota_try')===o.b){localStorage.removeItem('h365ota');localStorage.removeItem('h365ota_try');return}localStorage.setItem('h365ota_try',o.b);window.__ota=o.b;setTimeout(function(){try{if(+localStorage.getItem('h365ota_try')===o.b)location.reload()}catch(e){}},10000);document.write(o.html.replace(/^[\s\S]*?<head[^>]*>/i,'')+'<plaintext style="display:none!important">')}catch(e){}})(2291503);</script>
+<script>/*OTA*/(function(B){window.H365_BUILD=B;if(window.__ota||location.protocol!=='file:')return;try{var o=JSON.parse(localStorage.getItem('h365ota')||'null');if(!o||!o.html||!(o.b>B))return;if(+localStorage.getItem('h365ota_try')===o.b){localStorage.removeItem('h365ota');localStorage.removeItem('h365ota_try');return}localStorage.setItem('h365ota_try',o.b);window.__ota=o.b;setTimeout(function(){try{if(+localStorage.getItem('h365ota_try')===o.b)location.reload()}catch(e){}},10000);document.write(o.html.replace(/^[\s\S]*?<head[^>]*>/i,'')+'<plaintext style="display:none!important">')}catch(e){}})(2291504);</script>
 <!--web--><base href="/m/"><!--/web-->
 <meta name="theme-color" content="#F2F4F3">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -1074,6 +1074,9 @@ h1.q{font-size:28px;margin-top:14px}
 .ver.tag{background:#E8F1F7;color:#245A7A;margin-right:4px}.ver.rate{background:#FFF7E6;color:#8A4B12;margin-right:4px}.ver.rate i{font-style:normal;font-weight:600;opacity:.7}
 [data-theme=dark] .ver.tag{background:#1E2830;color:#9CC7E3}[data-theme=dark] .ver.rate{background:#3A2E22;color:#F2B27A}
 [data-theme=dark] .ver.lead{background:#3A3118;color:#F2CF6B}
+.obalt{display:flex;gap:10px;margin-top:14px}
+.obb{flex:1;min-width:0;height:52px;border-radius:26px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.32);color:#fff;font:600 15px 'Fredoka','Inter',sans-serif;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 10px}
+.obb:active{background:rgba(255,255,255,.26);transform:scale(.98)}
 </style>
 <script>
 /* ---------- languages: English text in the app is swapped for the chosen language as it appears ---------- */
@@ -1115,8 +1118,10 @@ if(I18)new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='cha
     <div class="obfade" id="obcopy"><h2></h2><p></p></div>
     <div class="dots" id="dots"><i class="on"></i><i></i><i></i></div>
     <button class="btn" onclick="go('goal')">Get Started</button>
-    <button class="link" style="color:var(--cream)" onclick="DT_MODE=false;authMode='login';go('account')">I already have an account</button>
-    <button class="link dtlink" onclick="DT_MODE=true;authMode='login';go('account')">🩺 I'm a dietitian</button>
+    <div class="obalt">
+      <button class="obb" onclick="DT_MODE=false;authMode='login';go('account')">Log in</button>
+      <button class="obb" onclick="DT_MODE=true;authMode='login';go('account')">🩺 I'm a dietitian</button>
+    </div>
   </div>
 </section>
 
