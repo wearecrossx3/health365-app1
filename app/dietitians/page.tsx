@@ -45,6 +45,8 @@ function DietitiansContent() {
 
   const [astha, setAstha] = useState<Dietitian>(ASTHA_DEFAULT);
   const [approved, setApproved] = useState<Dietitian[]>([]);
+  const [tagMap, setTagMap] = useState<Record<string, string[]>>({ "dr-astha": ["Lead Dietitian"] });
+  const tagsOf = (id: string) => (tagMap[id] || []).map((t, i) => <span key={t} className="verified" style={{ background: i === 0 ? "#FFF1CC" : "#E8F1F7", color: i === 0 ? "#8A5A00" : "#245A7A", marginRight: 4, marginLeft: 4, verticalAlign: "middle" }}>{i === 0 ? "★ " : ""}{t}</span>);
   const dietitians = [astha, ...approved];
   const [spec, setSpec] = useState<string | null>(SPECIALIZATIONS.includes(urlCondition) ? urlCondition : null);
   const [lang, setLang] = useState<string | null>(null);
@@ -96,6 +98,7 @@ function DietitiansContent() {
           fee: d.fee,
         }));
         setApproved(list);
+        if (data.tags) setTagMap(data.tags);
       })
       .catch(() => {});
   }, []);
@@ -175,7 +178,7 @@ function DietitiansContent() {
                       ? <img src={d.photoUrl} alt={d.name} className="avatar" style={{ borderRadius: 18, objectFit: "cover", objectPosition: "center top" }} />
                       : <div className="avatar ph-rose grain" style={{ borderRadius: 18 }} />}
                     <div>
-                      <h3>{d.name} {d.id === "dr-astha" && <span className="verified" style={{ background: "#FFF1CC", color: "#8A5A00", marginRight: 4 }}>★ Lead Dietitian</span>}{d.verified && <span className="verified">Verified</span>}</h3>
+                      <h3>{d.name} {tagsOf(d.id)}{d.verified && <span className="verified">Verified</span>}</h3>
                       <p className="meta">{d.role} · {d.experienceYears} yrs experience · {d.location}</p>
                       {d.rating && <p className="meta" style={{ color: "#B7791F", fontWeight: 700 }}>★ {d.rating.avg} <span style={{ fontWeight: 500, color: "var(--ink-soft)" }}>({d.rating.count} client ratings)</span></p>}
                       <div className="tags">{d.specializations.map((s) => <span key={s}>{s}</span>)}</div>
@@ -204,7 +207,7 @@ function DietitiansContent() {
                     : <div className="profile-avatar ph-rose grain" />}
                   <div>
                     <span className="role">{open.role}</span>
-                    <h2>{open.name}{open.id === "dr-astha" && <span className="verified" style={{ background: "#FFF1CC", color: "#8A5A00", marginLeft: 10, verticalAlign: "middle" }}>★ Lead Dietitian</span>}</h2>
+                    <h2>{open.name}{tagsOf(open.id)}</h2>
                     <p className="bio">{open.bio}</p>
                     <div className="profile-meta">
                       <div className="m">Experience<b>{open.experienceYears} years</b></div>

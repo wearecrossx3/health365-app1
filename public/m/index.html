@@ -2,16 +2,17 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<base href="/m/">
+<script>/*OTA*/(function(B){window.H365_BUILD=B;if(window.__ota||location.protocol!=='file:')return;try{var o=JSON.parse(localStorage.getItem('h365ota')||'null');if(!o||!o.html||!(o.b>B))return;if(+localStorage.getItem('h365ota_try')===o.b){localStorage.removeItem('h365ota');localStorage.removeItem('h365ota_try');return}localStorage.setItem('h365ota_try',o.b);window.__ota=o.b;setTimeout(function(){try{if(+localStorage.getItem('h365ota_try')===o.b)location.reload()}catch(e){}},10000);document.write(o.html.replace(/^[\s\S]*?<head[^>]*>/i,'')+'<plaintext style="display:none!important">')}catch(e){}})(2291501);</script>
+<!--web--><base href="/m/"><!--/web-->
 <meta name="theme-color" content="#F2F4F3">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<link rel="manifest" href="/m/manifest.webmanifest">
+<!--web--><link rel="manifest" href="/m/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Health365">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="robots" content="noindex">
+<meta name="robots" content="noindex"><!--/web-->
 <title>Health365</title>
 <style>
 @font-face{font-family:'Fredoka';font-weight:500;src:url(fonts/figtree-latin-600-normal.woff2) format('woff2')}
@@ -1070,6 +1071,8 @@ h1.q{font-size:28px;margin-top:14px}
 .ver{white-space:nowrap;vertical-align:2px}
 .dcard b{flex-wrap:wrap;row-gap:4px}
 .ver.lead{background:#FFF1CC;color:#8A5A00;margin-right:4px}
+.ver.tag{background:#E8F1F7;color:#245A7A;margin-right:4px}.ver.rate{background:#FFF7E6;color:#8A4B12;margin-right:4px}.ver.rate i{font-style:normal;font-weight:600;opacity:.7}
+[data-theme=dark] .ver.tag{background:#1E2830;color:#9CC7E3}[data-theme=dark] .ver.rate{background:#3A2E22;color:#F2B27A}
 [data-theme=dark] .ver.lead{background:#3A3118;color:#F2CF6B}
 </style>
 <script>
@@ -1670,7 +1673,7 @@ const Confetti={raf:0,run(){
    if(p.s===0)x.fillRect(-p.r,-p.r*.6*fl,p.r*2,p.r*1.2*fl);else if(p.s===1){x.beginPath();x.arc(0,0,p.r*.75,0,6.28);x.fill()}else x.fillRect(-p.r*.35,-p.r*1.6*fl,p.r*.7,p.r*3.2*fl);x.restore()}
   if(el<4200&&alive){this.raf=requestAnimationFrame(draw)}else{x.clearRect(0,0,W,H);cv.style.display='none'}};
  this.raf=requestAnimationFrame(draw)}};
-function celebrate(wow){FX.success();Confetti.run();if(wow){const sc=document.getElementById(cur);sc.classList.remove('wow');void sc.offsetWidth;sc.classList.add('wow')}}
+function celebrate(wow){FX.success();Confetti.run();if(wow&&!S.rated){S.happy=1;save()}if(wow){const sc=document.getElementById(cur);sc.classList.remove('wow');void sc.offsetWidth;sc.classList.add('wow')}}
 function countUp(el,to){const t0=performance.now(),d=1200;const f=n=>{const k=Math.min(1,(n-t0)/d),e=1-Math.pow(1-k,3);el.textContent=Math.round(to*e).toLocaleString('en-IN');if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
 
 /* ---------- auto-scrolling carousels ---------- */
@@ -2239,7 +2242,7 @@ function sharePlan(){if(!S.plan)return;
   if(hasA())Android.share('My Health365 Diet Plan',t);else if(navigator.share)navigator.share({text:t}).catch(()=>{});else{navigator.clipboard&&navigator.clipboard.writeText(t);toast('Plan copied')}}
 
 /* ---------- consult ---------- */
-const AVC=[C.lav,C.teal,C.orange,C.g,C.red];
+const AVC=[C.lav,'#9FD8B4','#F5C59B','#A9CBEA','#F0B3BE'];
 const initials=n=>String(n||'?').replace(/^(dr|dt)\.?\s+/i,'').split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase();
 const avHTML=(d,i)=>d.photoUrl?`<div class="av"><img src="${esc(d.photoUrl)}" alt=""></div>`:`<div class="av" style="background:${AVC[i%AVC.length]}">${esc(initials(d.name))}</div>`;
 const paid=()=>!!(R.settings&&R.settings.premiumUpiId);
@@ -2269,17 +2272,20 @@ function renderConsult(){
    ${pi.save||pi.inc.length||pi.days||pi.pol?`<div class="pdet">${pi.save?`<div>Regular fee ₹${fmtK(pi.o)} − discount ₹${fmtK(pi.save)} = <b>₹${fmtK(pi.d)}</b></div>`:''}${pi.inc.length?`<ul>${pi.inc.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${pi.days?`<div class="val">Valid for ${pi.days} days from your consultation</div>`:''}${pi.pol?`<div class="pol">${esc(pi.pol)}</div>`:''}</div>`:''}
    <button class="btn cream sm" style="margin-top:12px" onclick="chooseDt()">Book now</button></div>`:'';
   $('#premiumBox').innerHTML=followUpCard()+$('#premiumBox').innerHTML;
-  $('#dList').innerHTML=R.dietitians.map((d,i)=>`<button class="dcard" onclick="openDietitian(${i})">${avHTML(d,i)}<div style="flex:1;min-width:0"><b>${esc(d.name)} ${d.id==='dr-astha'?'<span class="ver lead">★ Lead Dietitian</span>':''}${d.verified?'<span class="ver">✓ Verified</span>':''}</b><small>${esc(d.role||'')}${d.experienceYears?` · ${d.experienceYears} yrs`:''}</small><small>${esc((d.specializations||[]).slice(0,3).join(' · '))}</small></div></button>`).join('');
+  $('#dList').innerHTML=R.dietitians.map((d,i)=>`<button class="dcard" onclick="openDietitian(${i})">${avHTML(d,i)}<div style="flex:1;min-width:0"><b>${esc(d.name)} ${dtBadges(d)}</b><small>${esc(d.role||'')}${d.experienceYears?` · ${d.experienceYears} yrs`:''}</small><small>${esc((d.specializations||[]).slice(0,3).join(' · '))}</small></div></button>`).join('');
   const ap=(S.appts||[]).slice().sort((a,b)=>(a.date+a.time<b.date+b.time?-1:1));
   $('#bkHead').style.display=ap.length?'flex':'none';
   const today=dkey();
   $('#bkList').innerHTML=ap.map(a=>{const past=a.date<today,dd=new Date(a.date+'T00:00');return `<div class="bk" style="${past&&!isChatDt(a)?'opacity:.55':''}"><div><b>${DN[dd.getDay()]}, ${dd.getDate()} ${MON[dd.getMonth()]} · ${esc(a.time)}</b><small>${esc(a.dietitianName)}</small></div><span style="display:flex;align-items:center"><span class="st ${a.status==='cancelled'?'r':'p'}">${a.status==='cancelled'?'Cancelled':past?'Done':'Booked'}</span>${isChatDt(a)&&a.status!=='cancelled'?`<button class="chbtn" onclick="openChat('${esc(a.id)}')">💬 ${tr('Chat')}</button>`:''}</span></div>`}).join('');
   paintThreads();loadThreads();
 }
+// Tags set by the team in Admin › Dietitians (e.g. Lead Dietitian, Top Rated), the clients' star rating, and Verified.
+function dtBadges(d){const tags=Array.isArray(d.tags)?d.tags:(d.id==='dr-astha'?['Lead Dietitian']:[]);const rt=d.rating&&d.rating.count>0?d.rating:null;
+  return tags.map((t,i)=>`<span class="ver ${i===0?'lead':'tag'}">${i===0?'★ ':''}${esc(t)}</span>`).join('')+(rt?`<span class="ver rate">★ ${(+rt.avg).toFixed(1)} <i>(${rt.count})</i></span>`:'')+(d.verified?'<span class="ver">✓ Verified</span>':'')}
 let curD=0;
 function openDietitian(i){curD=i;go('dietitian')}
 function renderDietitian(){const d=R.dietitians[curD]||R.dietitians[0];
-  $('#dProfile').innerHTML=`<div class="doc">${avHTML(d,curD)}<h2>${esc(d.name)} ${d.id==='dr-astha'?'<span class="ver lead">★ Lead Dietitian</span>':''}${d.verified?'<span class="ver">✓ Verified</span>':''}</h2><p>${esc(d.role||'')}${d.experienceYears?` · ${d.experienceYears} yrs experience`:''}${d.location?` · ${esc(d.location)}`:''}</p>
+  $('#dProfile').innerHTML=`<div class="doc">${avHTML(d,curD)}<h2>${esc(d.name)} ${dtBadges(d)}</h2><p>${esc(d.role||'')}${d.experienceYears?` · ${d.experienceYears} yrs experience`:''}${d.location?` · ${esc(d.location)}`:''}</p>
    ${(d.specializations||[]).length?`<div class="tags">${d.specializations.map(s=>`<span>${esc(s)}</span>`).join('')}</div>`:''}
    ${(d.languages||[]).length?`<div class="tags">${d.languages.map(s=>`<span style="background:var(--gs);color:var(--g)">${esc(s)}</span>`).join('')}</div>`:''}
    ${d.bio?`<p style="color:var(--ink);margin-top:14px;font-size:14.5px;line-height:1.55">${esc(d.bio)}</p>`:''}
@@ -2503,7 +2509,7 @@ function openSheet(k){let h='';const st=R.settings||{};
   if(k==='update'){const f=!!AP().forceUpdate,n=(AP().updateNote||'').trim();h=`<div class="body" style="text-align:center"><div class="bigb">🚀</div><h3>${tr('Update available')}</h3><p>${tr(f?'A new version of Health365 is needed to keep using the app. It only takes a minute.':'A new version of Health365 is ready with fixes and new features.')}</p>${n?`<p class="upnote">✨ ${esc(n)}</p>`:''}<button class="btn" onclick="openExt('market://details?id=com.frontpagestudios.health365')">${tr('Update now')}</button>${f?'':`<button class="btn ghost" style="margin-top:10px" onclick="closeSheet()">${tr('Later')}</button>`}</div>`}
   if(k==='rate')h=`<div class="body" style="text-align:center"><div class="bigb">💚</div><h3>${tr('Enjoying Health365?')}</h3><p>${tr('Your rating helps more families find healthy, Indian-style eating.')}</p><button class="btn" onclick="rateYes()">${tr('Yes, I love it — rate 5 ⭐')}</button><button class="btn ghost" style="margin-top:10px" onclick="rateNo()">${tr('Not really — tell us why')}</button><button class="link" style="margin-top:12px;width:100%" onclick="closeSheet()">${tr('Later')}</button></div>`;
   if(k==='invite'){const d=refData;h=`<h3>${tr('Invite friends')} 🎁</h3><div class="body" data-inv="1"><p>${tr('When a friend joins Health365 with your code, you both get a free 7-day plan.')}</p>${!d?`<p class="sub" style="text-align:center;padding:20px 0">${tr('Loading…')}</p>`:d.err?`<p class="err">${tr('Couldn’t load right now — check your internet and try again.')}</p>`:`<button class="refcode" onclick="copyInvite()"><b>${esc(d.code)}</b><small>${tr('Tap to copy')}</small></button><p class="sub" style="text-align:center">${tr('{0} friends joined · {1} free plans earned').replace('{0}',d.joined).replace('{1}',d.rewarded)}</p><button class="btn" onclick="shareInvite()">${tr('Share invite')}</button>`}<button class="btn ghost" style="margin-top:10px" onclick="closeSheet()">${tr('Close')}</button></div>`}
-  if(k==='pickdt')h=`<h3>${tr('Choose your dietitian')}</h3><div class="body"><div class="pickdt">${(R.dietitians||[]).map((d,i)=>{const f=dtFee(d);return `<button class="dcard" onclick="closeSheet();startBooking(${i},PICK_REASON||undefined)">${avHTML(d,i)}<div style="flex:1;min-width:0"><b>${esc(d.name)} ${d.id==='dr-astha'?'<span class="ver lead">★ Lead Dietitian</span>':''}${d.verified?'<span class="ver">✓ Verified</span>':''}</b><small>${esc(d.role||'')}${d.experienceYears?` · ${d.experienceYears} yrs`:''}</small><small>${esc((d.specializations||[]).slice(0,3).join(' · '))}</small></div>${f?`<span class="dfee">₹${fmtK(f)}</span>`:''}</button>`}).join('')}</div></div>`;
+  if(k==='pickdt')h=`<h3>${tr('Choose your dietitian')}</h3><div class="body"><div class="pickdt">${(R.dietitians||[]).map((d,i)=>{const f=dtFee(d);return `<button class="dcard" onclick="closeSheet();startBooking(${i},PICK_REASON||undefined)">${avHTML(d,i)}<div style="flex:1;min-width:0"><b>${esc(d.name)} ${dtBadges(d)}</b><small>${esc(d.role||'')}${d.experienceYears?` · ${d.experienceYears} yrs`:''}</small><small>${esc((d.specializations||[]).slice(0,3).join(' · '))}</small></div>${f?`<span class="dfee">₹${fmtK(f)}</span>`:''}</button>`}).join('')}</div></div>`;
   if(k==='relogin')h=`<h3>${tr('Please log in again')}</h3><div class="body"><p>${tr('Your login has expired, so your progress is not being backed up. Log in again — everything on this phone stays as it is.')}</p><button class="btn" onclick="closeSheet();authMode='login';go('account')">${tr('Log in')}</button><button class="btn ghost" style="margin-top:10px" onclick="closeSheet()">${tr('Later')}</button></div>`;
   if(k==='logout'&&!S.token&&S.authLost)h=`<h3>${tr('Log in before logging out')}</h3><div class="body"><p>${tr('Your login has expired, so the latest progress on this phone is not backed up yet. Log in again first, or it will be lost when you log out.')}</p><button class="btn" onclick="closeSheet();authMode='login';go('account')">${tr('Log in & back up')}</button><button class="btn ghost" style="margin-top:10px;color:var(--red)" onclick="logout(true)">${tr('Log out anyway')}</button></div>`;
   else if(k==='logout')h=`<h3>Log out?</h3><div class="body"><p>${S.token?'Your plan, progress and bookings stay safe in your Health365 account — log in again anytime to get them back.':'This deletes your details, plan and progress from this phone.'}</p><div class="row2"><button class="btn ghost" onclick="closeSheet()">Cancel</button><button class="btn" id="bLogout" style="background:var(--red)" onclick="logout()">Log out</button></div></div>`;
@@ -2968,7 +2974,8 @@ function needUpdate(){const L=(AP().latestVersion||'').trim(),v=appVer();return 
 function maybeAutoPopup(){if($('#sheet').classList.contains('on')||$('#offer').classList.contains('on')||cur!=='home'||!S.toured||($('#tour')&&$('#tour').classList.contains('on')))return;
   if(S.authLost&&!S.token){openSheet('relogin');return}
   if(needUpdate()){const L=AP().latestVersion,f=!!AP().forceUpdate;if(f||S.updSeen!==L+':'+dkey()){S.updSeen=L+':'+dkey();save();blockSheet=f;openSheet('update');return}}
-  if(AP().ratePrompt!==false&&hasA()&&!S.rated&&activeDays()>=5&&Date.now()>(S.rateLater||0)){S.rateLater=Date.now()+14*864e5;save();openSheet('rate');return}}
+  if(AP().ratePrompt!==false&&hasA()&&!S.rated&&(activeDays()>=3||S.happy)&&Date.now()>(S.rateLater||0)){S.rateLater=Date.now()+7*864e5;S.happy=0;save();openSheet('rate');return}
+  if(S.token&&!S.invSeen&&activeDays()>=2&&!blockSheet){S.invSeen=1;save();setTimeout(()=>{if(!$('#sheet').classList.contains('on')&&cur==='home')openInvite()},400)}}
 function rateYes(){S.rated=1;save();closeSheet();openExt('market://details?id=com.frontpagestudios.health365');setTimeout(()=>toast('Thank you! 💚'),600)}
 function rateNo(){S.rated=1;save();openSheet('care');setTimeout(()=>toast('Tell us what to improve — we read every message'),400)}
 
@@ -3026,7 +3033,40 @@ setTimeout(()=>{S.role==='dt'&&S.token?dtHome():S.onboarded&&S.plan?reset('home'
   try{if(hasA()&&typeof Android.takeOpen==='function'){const o=Android.takeOpen();if(o&&(o.startsWith('gauth:')||(S.onboarded&&S.plan)))setTimeout(()=>__openFrom(o),300)}}catch(e){}
   if(S.onboarded&&S.plan&&S.role!=='dt'){checkBadges(true);setTimeout(maybeAutoPopup,3200)}
   setTimeout(()=>{api('/ping',{method:'POST',body:{did:did(),version:appVer()}});nativeCrash()},2500)},1700);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshRemote();syncMe()}else if(S.token&&ls('h365dirty')==='1')pushCloud()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshRemote();syncMe();liveAppts()}else if(S.token&&ls('h365dirty')==='1')pushCloud()});
+
+/* ---------- 2.2.9 live update: the app picks up new screens from the website, no Play update needed ----------
+   The newest app page is fetched from the website and kept on the phone; it's used from the next launch.
+   If a downloaded page fails to start, the app goes back to the built-in one. */
+setTimeout(()=>{try{if(typeof cur==='string'&&cur)localStorage.removeItem('h365ota_try')}catch(e){}},3500);
+async function otaCheck(){
+  if(!hasA()||location.protocol!=='file:')return;
+  try{
+    const o=JSON.parse(localStorage.getItem('h365ota')||'null');if(o&&!(o.b>H365_BUILD)&&!window.__ota)localStorage.removeItem('h365ota');
+    const r=await fetch(WEBSITE+'/m/index.html?ota='+Date.now(),{cache:'no-store'});if(!r.ok)return;
+    const html=await r.text();const m=html.match(/\/\*OTA\*\/\(function\(B\)[\s\S]*?\}\)\((\d+)\);/);if(!m)return;const b=+m[1];
+    if(!(b>H365_BUILD)||(o&&o.b>=b)||html.length<100000||html.indexOf('</html>')<0)return;
+    localStorage.setItem('h365ota',JSON.stringify({b,html:html.replace(/<!--web-->[\s\S]*?<!--\/web-->/g,''),at:Date.now()}));
+  }catch(e){}
+}
+setTimeout(otaCheck,9000);
+// an image added after this app was installed isn't inside the app: load it from the website instead
+document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||t.dataset.web||location.protocol!=='file:')return;const src=t.getAttribute('src')||'';if(!src||/^(https?:|data:|blob:)/.test(src))return;t.dataset.web=1;t.src=WEBSITE+'/m/'+src.replace(/^\.?\//,'')},true);
+
+/* ---------- 2.2.9 consult status updates live (no need to reopen the app after payment is approved) ---------- */
+let liveT=0;
+async function liveAppts(){
+  if(!S.token||S.role==='dt'||document.hidden||!['home','consult','chat','profile'].includes(cur))return;
+  if(!(S.appts||[]).some(a=>a.status!=='cancelled'))return;
+  const before=JSON.stringify((S.appts||[]).map(a=>[a.id,a.status,a.payment&&a.payment.status,!!a.free]));
+  const r=await api('/me');if(!r.ok)return;S.appts=r.data.appointments||[];save();
+  const after=JSON.stringify(S.appts.map(a=>[a.id,a.status,a.payment&&a.payment.status,!!a.free]));
+  loadThreads();
+  if(before!==after){if(cur==='consult')renderConsult();if(cur==='chat'&&typeof loadChat==='function')loadChat();
+    const ok=S.appts.find(a=>a.payment&&a.payment.status==='verified'&&!(S.paidSeen||[]).includes(a.id));
+    if(ok){S.paidSeen=[...(S.paidSeen||[]),ok.id].slice(-30);save();toast(tr('Payment confirmed ✅ Your dietitian will message you soon'))}}
+}
+setInterval(liveAppts,20000);
 
 
 /* ================= consult chat with joined dietitians (2.0.4) ================= */

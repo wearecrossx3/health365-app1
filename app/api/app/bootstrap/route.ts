@@ -1,5 +1,7 @@
 import { getNotifTones, DEFAULT_TONES } from "@/lib/notifTones";
-import { getSiteContent, listApprovedDietitians, listAllDietTemplates, listPublishedTestimonials, getAppContent, DEFAULT_APP_CONTENT, effectiveLatestVersion } from "@/lib/kv";
+import { getSiteContent, listApprovedDietitians, listAllDietTemplates, listPublishedTestimonials, getAppContent, DEFAULT_APP_CONTENT, effectiveLatestVersion, playUpdateRequired } from "@/lib/kv";
+import { allTags } from "@/lib/dtTags";
+import { ratingsFor } from "@/lib/ratings";
 import { DIET_TEMPLATE_OPTIONS } from "@/lib/dietConditions";
 import { appJson, appPreflight } from "@/lib/appApi";
 import { listLiveOffers } from "@/lib/offers";
@@ -69,6 +71,14 @@ export async function GET() {
       verified: true,
     }));
 
+    // Tags from Admin › Dietitians and each dietitian's star rating from clients.
+    const tagMap = await allTags().catch(() => ({} as Record<string, string[]>));
+    const withExtras = async <T extends { id: string }>(d: T) => {
+      const rt = await ratingsFor(d.id).catch(() => ({ avg: 0, count: 0 }));
+      return { ...d, tags: tagMap[d.id] || [], rating: rt.count >= 3 ? { avg: rt.avg, count: rt.count } : null };
+    };
+    const forceAuto = await playUpdateRequired().catch(() => false);
+
     const byKey: Record<string, unknown> = {};
     for (const t of templates) byKey[t.key] = t;
 
@@ -103,7 +113,7 @@ export async function GET() {
         buttonText: c.oncologyButtonText,
         imageUrl: c.oncologyImageUrl,
       },
-      dietitians: [astha, ...others],
+      dietitians: await Promise.all([astha, ...others].map(withExtras)),
       templates: byKey,
       templateOptions: DIET_TEMPLATE_OPTIONS,
       testimonials: testimonials.map((t) => ({ id: t.id, name: t.name, role: t.role, quote: t.quote, rating: t.rating, photoUrl: t.photoUrl })),
@@ -122,6 +132,8 @@ export async function GET() {
       app: {
         ...appContent,
         latestVersion,
+        // Every update is required a day after it's live on Play (or at once with Admin's "Must update").
+        forceUpdate: !!appContent.forceUpdate || forceAuto,
         notifTones: await getNotifTones().catch(() => DEFAULT_TONES),
         banners: appContent.banners.filter((b) => b.enabled),
         habitCards: appContent.habitCards.filter((h) => h.enabled),

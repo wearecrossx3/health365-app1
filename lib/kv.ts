@@ -1051,7 +1051,9 @@ export async function getPlayVersion(): Promise<string> {
     const m = html.match(/\[\[\["(\d+(?:\.\d+){1,3})"\]\]/);
     if (!m) console.warn("Play version not found", r.status, html.length);
     const v = m ? m[1] : cached?.v || "";
-    await setJSON(PLAY_VER_KEY, { v, at: Date.now() });
+    // remember when this version first appeared on Play (updates become required a day later)
+    const since = cached && cached.v === v && (cached as { since?: number }).since ? (cached as { since?: number }).since : Date.now();
+    await setJSON(PLAY_VER_KEY, { v, at: Date.now(), since });
     return v;
   } catch {
     if (cached) { try { await setJSON(PLAY_VER_KEY, { v: cached.v, at: Date.now() - 2 * 3600 * 1000 }); } catch {} }
@@ -1063,6 +1065,13 @@ const verLt = (a: string, b: string) => {
   for (let i = 0; i < Math.max(x.length, y.length); i++) { const p = x[i] || 0, q = y[i] || 0; if (p !== q) return p < q; }
   return false;
 };
+/** True once the newest Play version has been live for a day: every older app must update. */
+export async function playUpdateRequired(): Promise<boolean> {
+  try {
+    const c = await getJSON<{ v: string; since?: number }>(PLAY_VER_KEY);
+    return !!(c && c.v && c.since && Date.now() - c.since > 24 * 3600 * 1000);
+  } catch { return false; }
+}
 /** The newer of the admin's typed "latest version" and the version live on Play. */
 export async function effectiveLatestVersion(admin: string): Promise<string> {
   const play = await getPlayVersion().catch(() => "");

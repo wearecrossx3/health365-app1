@@ -308,7 +308,7 @@ export default function AppContentForm({ initial }: { initial: AppContent }) {
           </div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 16, marginTop: 14 }}>
-          <Toggle label="Must update" hint="Only for serious problems: older apps can't be used until they update. Normally keep this off — users can tap 'Later'." value={!!c.forceUpdate} onChange={(v) => patch({ forceUpdate: v })} />
+          <Toggle label="Must update" hint="Every new Play version becomes required automatically one day after it goes live (people get a day to update in their own time). Turn this on only to make the update required right away." value={!!c.forceUpdate} onChange={(v) => patch({ forceUpdate: v })} />
           <Toggle label="Ask happy users to rate the app" hint="After 5 active days, asks 'Enjoying Health365?'. Yes → Play Store rating. Not really → private feedback to you." value={c.ratePrompt !== false} onChange={(v) => patch({ ratePrompt: v })} />
           <Toggle label="Invite friends (refer & earn)" hint="Each user gets a code. When a friend joins with it, both get one free 7-day plan (max 10 rewards per person)." value={c.referralEnabled !== false} onChange={(v) => patch({ referralEnabled: v })} />
         </div>

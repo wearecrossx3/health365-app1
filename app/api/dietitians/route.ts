@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { listApprovedDietitians } from "@/lib/kv";
 import { ratingsFor } from "@/lib/ratings";
+import { allTags } from "@/lib/dtTags";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +18,7 @@ export async function GET() {
         rating: r.count >= 3 ? { avg: r.avg, count: r.count } : null,
       };
     }));
-    return NextResponse.json({ dietitians });
+    return NextResponse.json({ dietitians, tags: await allTags().catch(() => ({})) });
   } catch (err) {
     console.error("Failed to load dietitians:", err);
     return NextResponse.json({ dietitians: [] });

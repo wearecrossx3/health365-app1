@@ -4,6 +4,8 @@ import { threadsForDietitian, getActivity } from "@/lib/consultChat";
 import DietitianList, { DtRow } from "./DietitianList";
 import { TERMS_VERSION } from "@/lib/dietitianTerms";
 import { ratingsFor } from "@/lib/ratings";
+import { allTags, TAG_SUGGESTIONS } from "@/lib/dtTags";
+import TagEditor from "./TagEditor";
 
 export const dynamic = "force-dynamic";
 
@@ -15,6 +17,7 @@ export default async function DietitiansPage() {
   const today = ist.toISOString().slice(0, 10);
   const month = today.slice(0, 7);
   const apps = await listAllDietitianApplications();
+  const tags = await allTags().catch(() => ({} as Record<string, string[]>));
 
   const rows: DtRow[] = await Promise.all(
     apps.map(async (d) => {
@@ -77,6 +80,14 @@ export default async function DietitiansPage() {
         <p style={{ marginTop: 8, color: "var(--ink-soft)", fontSize: ".92rem", maxWidth: 680 }}>
           Everyone who joined or applied. Tap a dietitian to see their phone, profile, bookings and what they did recently.
         </p>
+        <div className="panel" style={{ marginTop: 18, display: "flex", flexDirection: "column", gap: 10 }}>
+          <b style={{ fontSize: ".98rem" }}>🏷️ Tags shown in the app and website</b>
+          <small style={{ color: "var(--ink-soft)" }}>Up to 3 per dietitian. The first one shows in gold with a ★. Changes show in the app at once.</small>
+          <TagEditor id="dr-astha" name="Dt. Astha (Health365)" initial={tags["dr-astha"] || []} suggestions={TAG_SUGGESTIONS} />
+          {rows.filter((r) => r.status === "approved").map((r) => (
+            <TagEditor key={r.id} id={r.id} name={r.name} initial={tags[r.id] || []} suggestions={TAG_SUGGESTIONS} />
+          ))}
+        </div>
         <DietitianList rows={rows} />
       </div>
     </main>
