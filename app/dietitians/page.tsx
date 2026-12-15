@@ -175,7 +175,7 @@ function DietitiansContent() {
                       ? <img src={d.photoUrl} alt={d.name} className="avatar" style={{ borderRadius: 18, objectFit: "cover", objectPosition: "center top" }} />
                       : <div className="avatar ph-rose grain" style={{ borderRadius: 18 }} />}
                     <div>
-                      <h3>{d.name} {d.verified && <span className="verified">Verified</span>}</h3>
+                      <h3>{d.name} {d.id === "dr-astha" && <span className="verified" style={{ background: "#FFF1CC", color: "#8A5A00", marginRight: 4 }}>★ Lead Dietitian</span>}{d.verified && <span className="verified">Verified</span>}</h3>
                       <p className="meta">{d.role} · {d.experienceYears} yrs experience · {d.location}</p>
                       {d.rating && <p className="meta" style={{ color: "#B7791F", fontWeight: 700 }}>★ {d.rating.avg} <span style={{ fontWeight: 500, color: "var(--ink-soft)" }}>({d.rating.count} client ratings)</span></p>}
                       <div className="tags">{d.specializations.map((s) => <span key={s}>{s}</span>)}</div>
@@ -204,7 +204,7 @@ function DietitiansContent() {
                     : <div className="profile-avatar ph-rose grain" />}
                   <div>
                     <span className="role">{open.role}</span>
-                    <h2>{open.name}</h2>
+                    <h2>{open.name}{open.id === "dr-astha" && <span className="verified" style={{ background: "#FFF1CC", color: "#8A5A00", marginLeft: 10, verticalAlign: "middle" }}>★ Lead Dietitian</span>}</h2>
                     <p className="bio">{open.bio}</p>
                     <div className="profile-meta">
                       <div className="m">Experience<b>{open.experienceYears} years</b></div>
