@@ -6,6 +6,8 @@ import { TERMS_VERSION } from "@/lib/dietitianTerms";
 import { ratingsFor } from "@/lib/ratings";
 import { allTags, TAG_SUGGESTIONS } from "@/lib/dtTags";
 import TagEditor from "./TagEditor";
+import { RulesEditor, AvailEditor } from "./RoutingEditor";
+import { getAvail, getRules, dtLoads } from "@/lib/dtRouting";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +19,7 @@ export default async function DietitiansPage() {
   const today = ist.toISOString().slice(0, 10);
   const month = today.slice(0, 7);
   const apps = await listAllDietitianApplications();
-  const tags = await allTags().catch(() => ({} as Record<string, string[]>));
+  const [tags, avail, rules, loads] = await Promise.all([allTags().catch(() => ({} as Record<string, string[]>)), getAvail().catch(() => ({} as Awaited<ReturnType<typeof getAvail>>)), getRules(), dtLoads().catch(() => ({} as Awaited<ReturnType<typeof dtLoads>>))]);
 
   const rows: DtRow[] = await Promise.all(
     apps.map(async (d) => {
@@ -81,11 +83,15 @@ export default async function DietitiansPage() {
           Everyone who joined or applied. Tap a dietitian to see their phone, profile, bookings and what they did recently.
         </p>
         <div className="panel" style={{ marginTop: 18, display: "flex", flexDirection: "column", gap: 10 }}>
-          <b style={{ fontSize: ".98rem" }}>🏷️ Tags shown in the app and website</b>
-          <small style={{ color: "var(--ink-soft)" }}>Up to 3 per dietitian. The first one shows in gold with a ★. Changes show in the app at once.</small>
-          <TagEditor id="dr-astha" name="Dt. Astha (Health365)" initial={tags["dr-astha"] || []} suggestions={TAG_SUGGESTIONS} />
+          <RulesEditor serious={rules.serious} words={rules.words} />
+          <b style={{ fontSize: ".98rem", marginTop: 12 }}>🏷️ Tags and new bookings</b>
+          <small style={{ color: "var(--ink-soft)" }}>Up to 3 tags per dietitian (the first shows in gold with a ★). Pause a dietitian, or set the most active clients they can take; when paused or full they aren&apos;t offered to new clients. Dt. Astha is always available.</small>
+          <TagEditor id="dr-astha" name="Dt. Astha (Lead)" initial={tags["dr-astha"] || []} suggestions={TAG_SUGGESTIONS} />
           {rows.filter((r) => r.status === "approved").map((r) => (
-            <TagEditor key={r.id} id={r.id} name={r.name} initial={tags[r.id] || []} suggestions={TAG_SUGGESTIONS} />
+            <div key={r.id}>
+              <TagEditor id={r.id} name={r.name} initial={tags[r.id] || []} suggestions={TAG_SUGGESTIONS} />
+              <div style={{ padding: "0 0 8px 176px" }}><AvailEditor id={r.id} paused={!!avail[r.id]?.paused} max={avail[r.id]?.max || 0} week={loads[r.id]?.week || 0} active={loads[r.id]?.active || 0} /></div>
+            </div>
           ))}
         </div>
         <DietitianList rows={rows} />

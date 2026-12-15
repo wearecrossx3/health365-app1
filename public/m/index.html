@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script>/*OTA*/(function(B){window.H365_BUILD=B;if(window.__ota||location.protocol!=='file:')return;try{var o=JSON.parse(localStorage.getItem('h365ota')||'null');if(!o||!o.html||!(o.b>B))return;if(+localStorage.getItem('h365ota_try')===o.b){localStorage.removeItem('h365ota');localStorage.removeItem('h365ota_try');return}localStorage.setItem('h365ota_try',o.b);window.__ota=o.b;setTimeout(function(){try{if(+localStorage.getItem('h365ota_try')===o.b)location.reload()}catch(e){}},10000);document.write(o.html.replace(/^[\s\S]*?<head[^>]*>/i,'')+'<plaintext style="display:none!important">')}catch(e){}})(2291501);</script>
+<script>/*OTA*/(function(B){window.H365_BUILD=B;if(window.__ota||location.protocol!=='file:')return;try{var o=JSON.parse(localStorage.getItem('h365ota')||'null');if(!o||!o.html||!(o.b>B))return;if(+localStorage.getItem('h365ota_try')===o.b){localStorage.removeItem('h365ota');localStorage.removeItem('h365ota_try');return}localStorage.setItem('h365ota_try',o.b);window.__ota=o.b;setTimeout(function(){try{if(+localStorage.getItem('h365ota_try')===o.b)location.reload()}catch(e){}},10000);document.write(o.html.replace(/^[\s\S]*?<head[^>]*>/i,'')+'<plaintext style="display:none!important">')}catch(e){}})(2291502);</script>
 <!--web--><base href="/m/"><!--/web-->
 <meta name="theme-color" content="#F2F4F3">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -2272,7 +2272,7 @@ function renderConsult(){
    ${pi.save||pi.inc.length||pi.days||pi.pol?`<div class="pdet">${pi.save?`<div>Regular fee ₹${fmtK(pi.o)} − discount ₹${fmtK(pi.save)} = <b>₹${fmtK(pi.d)}</b></div>`:''}${pi.inc.length?`<ul>${pi.inc.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${pi.days?`<div class="val">Valid for ${pi.days} days from your consultation</div>`:''}${pi.pol?`<div class="pol">${esc(pi.pol)}</div>`:''}</div>`:''}
    <button class="btn cream sm" style="margin-top:12px" onclick="chooseDt()">Book now</button></div>`:'';
   $('#premiumBox').innerHTML=followUpCard()+$('#premiumBox').innerHTML;
-  $('#dList').innerHTML=R.dietitians.map((d,i)=>`<button class="dcard" onclick="openDietitian(${i})">${avHTML(d,i)}<div style="flex:1;min-width:0"><b>${esc(d.name)} ${dtBadges(d)}</b><small>${esc(d.role||'')}${d.experienceYears?` · ${d.experienceYears} yrs`:''}</small><small>${esc((d.specializations||[]).slice(0,3).join(' · '))}</small></div></button>`).join('');
+  $('#dList').innerHTML=dtOrder().map(i=>[R.dietitians[i],i]).map(([d,i])=>`<button class="dcard" onclick="openDietitian(${i})">${avHTML(d,i)}<div style="flex:1;min-width:0"><b>${esc(d.name)} ${dtBadges(d)}</b><small>${esc(d.role||'')}${d.experienceYears?` · ${d.experienceYears} yrs`:''}</small><small>${esc((d.specializations||[]).slice(0,3).join(' · '))}</small></div></button>`).join('');
   const ap=(S.appts||[]).slice().sort((a,b)=>(a.date+a.time<b.date+b.time?-1:1));
   $('#bkHead').style.display=ap.length?'flex':'none';
   const today=dkey();
@@ -2335,6 +2335,7 @@ async function submitJoin(){const f=JN.f;f.qualification=$('#jQual').value.trim(
   JN.data.application=r.data.application;JN.edit=false;renderJoin();$('#joinBody').scrollTop=0;
   setTimeout(()=>{celebrate(false);toast('Application sent! Our team will review it soon.')},150)}
 function startBooking(i,reason){closeSheet();needAccFor='';if(typeof i==='number')curD=i;
+  {const L=R.dietitians||[],d0=L[curD]||L[0];if(d0&&!d0.lead&&d0.id!=='dr-astha'){if(dtSerious(reason)){curD=dtLeadIdx();toast(tr('For your condition, our Lead Dietitian will guide you personally'))}else if(d0.open===false){toast(tr('This dietitian isn’t taking new bookings right now'));chooseDt(reason);return}}}
   if(!S.token){openSheet('needacc');return}
   const d=R.dietitians[curD]||R.dietitians[0];const cn=S.conds.map(c=>TIPS[c][0]);
   BK={d,reason:reason||cn[0]||(GOALS.find(g=>g[0]===S.goal)||GOALS[2])[1],di:0,time:null,taken:[]};go('book');loadTaken()}
@@ -2509,7 +2510,7 @@ function openSheet(k){let h='';const st=R.settings||{};
   if(k==='update'){const f=!!AP().forceUpdate,n=(AP().updateNote||'').trim();h=`<div class="body" style="text-align:center"><div class="bigb">🚀</div><h3>${tr('Update available')}</h3><p>${tr(f?'A new version of Health365 is needed to keep using the app. It only takes a minute.':'A new version of Health365 is ready with fixes and new features.')}</p>${n?`<p class="upnote">✨ ${esc(n)}</p>`:''}<button class="btn" onclick="openExt('market://details?id=com.frontpagestudios.health365')">${tr('Update now')}</button>${f?'':`<button class="btn ghost" style="margin-top:10px" onclick="closeSheet()">${tr('Later')}</button>`}</div>`}
   if(k==='rate')h=`<div class="body" style="text-align:center"><div class="bigb">💚</div><h3>${tr('Enjoying Health365?')}</h3><p>${tr('Your rating helps more families find healthy, Indian-style eating.')}</p><button class="btn" onclick="rateYes()">${tr('Yes, I love it — rate 5 ⭐')}</button><button class="btn ghost" style="margin-top:10px" onclick="rateNo()">${tr('Not really — tell us why')}</button><button class="link" style="margin-top:12px;width:100%" onclick="closeSheet()">${tr('Later')}</button></div>`;
   if(k==='invite'){const d=refData;h=`<h3>${tr('Invite friends')} 🎁</h3><div class="body" data-inv="1"><p>${tr('When a friend joins Health365 with your code, you both get a free 7-day plan.')}</p>${!d?`<p class="sub" style="text-align:center;padding:20px 0">${tr('Loading…')}</p>`:d.err?`<p class="err">${tr('Couldn’t load right now — check your internet and try again.')}</p>`:`<button class="refcode" onclick="copyInvite()"><b>${esc(d.code)}</b><small>${tr('Tap to copy')}</small></button><p class="sub" style="text-align:center">${tr('{0} friends joined · {1} free plans earned').replace('{0}',d.joined).replace('{1}',d.rewarded)}</p><button class="btn" onclick="shareInvite()">${tr('Share invite')}</button>`}<button class="btn ghost" style="margin-top:10px" onclick="closeSheet()">${tr('Close')}</button></div>`}
-  if(k==='pickdt')h=`<h3>${tr('Choose your dietitian')}</h3><div class="body"><div class="pickdt">${(R.dietitians||[]).map((d,i)=>{const f=dtFee(d);return `<button class="dcard" onclick="closeSheet();startBooking(${i},PICK_REASON||undefined)">${avHTML(d,i)}<div style="flex:1;min-width:0"><b>${esc(d.name)} ${dtBadges(d)}</b><small>${esc(d.role||'')}${d.experienceYears?` · ${d.experienceYears} yrs`:''}</small><small>${esc((d.specializations||[]).slice(0,3).join(' · '))}</small></div>${f?`<span class="dfee">₹${fmtK(f)}</span>`:''}</button>`}).join('')}</div></div>`;
+  if(k==='pickdt')h=`<h3>${tr('Choose your dietitian')}</h3><div class="body"><p class="sub" style="margin-top:-4px">${tr('Pick the dietitian you would like to consult.')}</p><div class="pickdt">${[dtLeadIdx(),dtFairPick()].filter(i=>i>=0).map(i=>[R.dietitians[i],i]).map(([d,i])=>{const f=dtFee(d);return `<button class="dcard" onclick="closeSheet();startBooking(${i},PICK_REASON||undefined)">${avHTML(d,i)}<div style="flex:1;min-width:0"><b>${esc(d.name)} ${dtBadges(d)}</b><small>${esc(d.role||'')}${d.experienceYears?` · ${d.experienceYears} yrs`:''}</small><small>${esc((d.specializations||[]).slice(0,3).join(' · '))}</small></div>${f?`<span class="dfee">₹${fmtK(f)}</span>`:''}</button>`}).join('')}</div></div>`;
   if(k==='relogin')h=`<h3>${tr('Please log in again')}</h3><div class="body"><p>${tr('Your login has expired, so your progress is not being backed up. Log in again — everything on this phone stays as it is.')}</p><button class="btn" onclick="closeSheet();authMode='login';go('account')">${tr('Log in')}</button><button class="btn ghost" style="margin-top:10px" onclick="closeSheet()">${tr('Later')}</button></div>`;
   if(k==='logout'&&!S.token&&S.authLost)h=`<h3>${tr('Log in before logging out')}</h3><div class="body"><p>${tr('Your login has expired, so the latest progress on this phone is not backed up yet. Log in again first, or it will be lost when you log out.')}</p><button class="btn" onclick="closeSheet();authMode='login';go('account')">${tr('Log in & back up')}</button><button class="btn ghost" style="margin-top:10px;color:var(--red)" onclick="logout(true)">${tr('Log out anyway')}</button></div>`;
   else if(k==='logout')h=`<h3>Log out?</h3><div class="body"><p>${S.token?'Your plan, progress and bookings stay safe in your Health365 account — log in again anytime to get them back.':'This deletes your details, plan and progress from this phone.'}</p><div class="row2"><button class="btn ghost" onclick="closeSheet()">Cancel</button><button class="btn" id="bLogout" style="background:var(--red)" onclick="logout()">Log out</button></div></div>`;
@@ -3019,7 +3020,28 @@ async function googleDone(o){const p=o.slice(6);if(p.startsWith('error')){toast(
 /* ---------- pick a dietitian before booking (when more than one) ---------- */
 let PICK_REASON='';
 function dtFee(d){const own=d&&d.id!=='dr-astha'?feeNum(d.fee):0;if(own)return own;return Math.round(parseFloat(String((R.settings||{}).premiumDiscountedPrice).replace(/[^\d.]/g,''))||0)}
-function chooseDt(reason){PICK_REASON=reason||'';const L=R.dietitians||[];if(L.length<=1){startBooking(0,reason);return}openSheet('pickdt')}
+/* Who to offer (2.2.9): serious illnesses → only the Lead Dietitian; otherwise the Lead Dietitian plus one other,
+   picked fairly — matches the client's condition and language, taking new bookings, fewest bookings this week. */
+let DT_PICK=null;
+function dtSerious(reason){const ru=(R.settings||{}).dtRules||{serious:['oncology'],words:['cancer']};
+  const txt=((S.otherCond||'')+' '+(reason||'')).toLowerCase();
+  return (S.conds||[]).some(c=>(ru.serious||[]).includes(c))||(ru.words||[]).some(w=>w&&txt.includes(w))}
+// list order: Lead Dietitian first, then dietitians taking bookings, fewest bookings this week first (everyone gets seen)
+function dtOrder(){const L=R.dietitians||[],lead=dtLeadIdx();return L.map((d,i)=>i).sort((a,b)=>(b===lead)-(a===lead)||((L[a].open===false)-(L[b].open===false))||((L[a].load||0)-(L[b].load||0)))}
+function dtLeadIdx(){const L=R.dietitians||[];const i=L.findIndex(d=>d.lead||d.id==='dr-astha');return i<0?0:i}
+function dtFairPick(){const L=R.dietitians||[],lead=dtLeadIdx();
+  if(DT_PICK!==null&&L[DT_PICK]&&DT_PICK!==lead&&L[DT_PICK].open!==false)return DT_PICK;
+  const need=(S.conds||[]).map(c=>((CONDS.find(x=>x[0]===c)||[])[1]||'').toLowerCase()).filter(Boolean);
+  const lang=((LANGS.find(l=>l[0]===LANG)||[])[2]||'English').toLowerCase();
+  const cand=L.map((d,i)=>({d,i})).filter(x=>x.i!==lead&&x.d.open!==false);if(!cand.length)return -1;
+  const score=d=>{const sp=(d.specializations||[]).map(x=>String(x).toLowerCase());return need.filter(n=>sp.some(x=>x.includes(n.split(' ')[0])||n.includes(x))).length*2+((d.languages||[]).some(l=>String(l).toLowerCase()===lang)?1:0)};
+  cand.forEach(x=>{x.s=score(x.d);x.r=Math.random()});
+  cand.sort((a,b)=>(b.s-a.s)||((a.d.load||0)-(b.d.load||0))||(a.r-b.r));
+  DT_PICK=cand[0].i;return DT_PICK}
+function chooseDt(reason){PICK_REASON=reason||'';const L=R.dietitians||[];
+  if(L.length<=1||dtSerious(reason)){startBooking(dtLeadIdx(),reason);return}
+  if(dtFairPick()<0){startBooking(dtLeadIdx(),reason);return}
+  openSheet('pickdt')}
 
 /* ---------- boot ---------- */
 try{if(hasA()&&typeof Android.insets==='function'){const v=String(Android.insets()).split(',');__setInsets(v[0],v[1])}}catch(e){}

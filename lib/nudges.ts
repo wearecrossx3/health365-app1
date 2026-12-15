@@ -22,6 +22,7 @@ export interface NudgeSettings {
   toHour: number; // 1–23
   quietDays: number[]; // 0=Sun … 6=Sat, days with no nudges
   nudges: Nudge[];
+  packSeen?: number; // how many fun-pack messages were already offered (new ones are added automatically)
   updatedAt: string;
 }
 
@@ -73,10 +74,21 @@ export function mergeNudges(list: Nudge[], add: Nudge[]): Nudge[] {
   return [...list, ...add.filter((x) => !ids.has(x.id) && !titles.has(x.title.trim().toLowerCase()))];
 }
 
+// The fun pack had this many messages before new ones started being added automatically.
+const PACK_BEFORE_AUTO = 173;
+
 export async function getNudges(): Promise<NudgeSettings> {
   const s = await getJSON<Partial<NudgeSettings>>(KEY);
-  if (!s) return DEFAULT_NUDGES;
-  return { ...DEFAULT_NUDGES, ...s, nudges: Array.isArray(s.nudges) ? s.nudges : DEFAULT_NUDGES.nudges };
+  if (!s) return { ...DEFAULT_NUDGES, packSeen: FUN_PACK.length };
+  const out: NudgeSettings = { ...DEFAULT_NUDGES, ...s, nudges: Array.isArray(s.nudges) ? s.nudges : DEFAULT_NUDGES.nudges };
+  // New messages added to the fun pack join the saved list by themselves (ones the admin deleted earlier stay deleted).
+  const seen = typeof s.packSeen === "number" ? s.packSeen : PACK_BEFORE_AUTO;
+  if (seen < FUN_PACK.length) {
+    out.nudges = mergeNudges(out.nudges, FUN_PACK.slice(seen));
+    out.packSeen = FUN_PACK.length;
+    await setJSON(KEY, out).catch(() => {});
+  }
+  return out;
 }
 
 // Seasonal messages go out only in their season, so a Garba or Diwali line
@@ -84,9 +96,13 @@ export async function getNudges(): Promise<NudgeSettings> {
 // for the messages already saved in Admin too. [from month-day, to month-day] (IST)
 const SEASONS: [RegExp, [number, number], [number, number]][] = [
   [/garba|navratri|navaratri|dandiya|nav ?ratri/i, [9, 15], [10, 31]],
-  [/diwali|deepavali|festival|🪔|dhanteras|bhai ?dooj|rakhi|raksha|holi|uttarayan|kite|patang|eid|christmas|new year/i, [10, 1], [11, 15]],
+  [/christmas|🎄|new year|🎆/i, [12, 15], [1, 5]],
+  [/uttarayan|sankranti|kite|patang|kai po che|🪁|undhiyu/i, [1, 5], [1, 16]],
+  [/holi\b/i, [2, 25], [3, 31]],
+  [/rakhi|raksha/i, [8, 1], [8, 31]],
+  [/diwali|deepavali|festival|🪔|dhanteras|bhai ?dooj|eid/i, [10, 1], [11, 15]],
   [/monsoon|barish|baarish|\brain(y|s)?\b|mausam|🌧|☔/i, [6, 15], [9, 30]],
-  [/winter|thandi|🧣|cold mornings/i, [11, 1], [2, 28]],
+  [/winter|thandi|🧣|cold mornings|gond laddoo|sarson ka saag|gajar/i, [11, 1], [2, 28]],
   [/summer|heatwave|\bAC\b|mango season|aam ras/, [3, 15], [6, 30]],
   [/wedding|shaadi|lagna/i, [11, 1], [2, 28]],
 ];

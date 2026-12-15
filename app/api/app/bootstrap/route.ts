@@ -1,6 +1,7 @@
 import { getNotifTones, DEFAULT_TONES } from "@/lib/notifTones";
 import { getSiteContent, listApprovedDietitians, listAllDietTemplates, listPublishedTestimonials, getAppContent, DEFAULT_APP_CONTENT, effectiveLatestVersion, playUpdateRequired } from "@/lib/kv";
 import { allTags } from "@/lib/dtTags";
+import { getAvail, getRules, dtLoads, LEAD_ID } from "@/lib/dtRouting";
 import { ratingsFor } from "@/lib/ratings";
 import { DIET_TEMPLATE_OPTIONS } from "@/lib/dietConditions";
 import { appJson, appPreflight } from "@/lib/appApi";
@@ -72,10 +73,18 @@ export async function GET() {
     }));
 
     // Tags from Admin › Dietitians and each dietitian's star rating from clients.
-    const tagMap = await allTags().catch(() => ({} as Record<string, string[]>));
+    const [tagMap, avail, loads, dtRules] = await Promise.all([
+      allTags().catch(() => ({} as Record<string, string[]>)),
+      getAvail().catch(() => ({} as Awaited<ReturnType<typeof getAvail>>)),
+      dtLoads().catch(() => ({} as Awaited<ReturnType<typeof dtLoads>>)),
+      getRules(),
+    ]);
     const withExtras = async <T extends { id: string }>(d: T) => {
       const rt = await ratingsFor(d.id).catch(() => ({ avg: 0, count: 0 }));
-      return { ...d, tags: tagMap[d.id] || [], rating: rt.count >= 3 ? { avg: rt.avg, count: rt.count } : null };
+      const lead = d.id === LEAD_ID, a = avail[d.id] || {}, l = loads[d.id] || { week: 0, active: 0 };
+      // "open": taking new bookings (the Lead Dietitian always is)
+      const open = lead || (!a.paused && !(a.max && l.active >= a.max));
+      return { ...d, tags: tagMap[d.id] || [], rating: rt.count >= 3 ? { avg: rt.avg, count: rt.count } : null, lead, open, load: lead ? 0 : l.week };
     };
     const forceAuto = await playUpdateRequired().catch(() => false);
 
@@ -99,6 +108,7 @@ export async function GET() {
         premiumIncludes: split(c.premiumIncludes),
         premiumPolicy: c.premiumPolicy,
         googleLogin: googleEnabled(),
+        dtRules,
         scanEnabled: Boolean(process.env.GEMINI_API_KEY || process.env.ANTHROPIC_API_KEY),
         premiumSaving: orig > disc && disc > 0 ? orig - disc : 0,
         premiumDiscountPct: orig > disc && disc > 0 ? Math.round(((orig - disc) / orig) * 100) : 0,
