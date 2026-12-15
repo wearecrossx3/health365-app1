@@ -142,7 +142,7 @@ export async function GET() {
       app: {
         ...appContent,
         latestVersion,
-        // Every update is required a day after it's live on Play (or at once with Admin's "Must update").
+        // Every update is required 2 hours after it's live on Play (or at once with Admin's "Must update").
         forceUpdate: !!appContent.forceUpdate || forceAuto,
         notifTones: await getNotifTones().catch(() => DEFAULT_TONES),
         banners: appContent.banners.filter((b) => b.enabled),

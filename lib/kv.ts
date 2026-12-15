@@ -1036,8 +1036,8 @@ const PLAY_PKG = "com.frontpagestudios.health365";
 export async function getPlayVersion(): Promise<string> {
   let cached: { v: string; at: number } | null = null;
   try { cached = await getJSON<{ v: string; at: number }>(PLAY_VER_KEY); } catch { cached = null; }
-  // a found version is kept 3 hours; a failed lookup is retried after 10 minutes
-  if (cached && Date.now() - cached.at < (cached.v ? 3 * 3600 * 1000 : 10 * 60 * 1000)) return cached.v || "";
+  // a found version is re-checked every 30 minutes; a failed lookup is retried after 10 minutes
+  if (cached && Date.now() - cached.at < (cached.v ? 30 * 60 * 1000 : 10 * 60 * 1000)) return cached.v || "";
   try {
     const ctl = new AbortController();
     const t = setTimeout(() => ctl.abort(), 6000);
@@ -1056,7 +1056,7 @@ export async function getPlayVersion(): Promise<string> {
     await setJSON(PLAY_VER_KEY, { v, at: Date.now(), since });
     return v;
   } catch {
-    if (cached) { try { await setJSON(PLAY_VER_KEY, { v: cached.v, at: Date.now() - 2 * 3600 * 1000 }); } catch {} }
+    if (cached) { try { await setJSON(PLAY_VER_KEY, { ...cached, at: Date.now() - 20 * 60 * 1000 }); } catch {} }
     return cached?.v || "";
   }
 }
@@ -1065,11 +1065,11 @@ const verLt = (a: string, b: string) => {
   for (let i = 0; i < Math.max(x.length, y.length); i++) { const p = x[i] || 0, q = y[i] || 0; if (p !== q) return p < q; }
   return false;
 };
-/** True once the newest Play version has been live for a day: every older app must update. */
+/** True once the newest Play version has been live for 2 hours (time for Play to offer it to everyone): every older app must update. */
 export async function playUpdateRequired(): Promise<boolean> {
   try {
     const c = await getJSON<{ v: string; since?: number }>(PLAY_VER_KEY);
-    return !!(c && c.v && c.since && Date.now() - c.since > 24 * 3600 * 1000);
+    return !!(c && c.v && c.since && Date.now() - c.since > 2 * 3600 * 1000);
   } catch { return false; }
 }
 /** The newer of the admin's typed "latest version" and the version live on Play. */
