@@ -29,6 +29,16 @@ export async function POST(req: NextRequest) {
     carbs: num(v.carbs, 100),
     fibre: num(v.fibre, 100),
   };
+  // Guard against wrong numbers: calories must match protein/carbs/fat (4·P + 4·C + 9·F) within 25%,
+  // and 100 g of food can't hold more than 100 g of nutrients or more than 900 kcal.
+  if (b?.action === "edit" || b?.action === "add") {
+    const fromMacros = 4 * values.protein + 4 * values.carbs + 9 * values.fat;
+    const per100 = b?.action === "add" ? v.per !== "serving" : !String(v.serving || "").trim();
+    if (values.kcal > 40 && fromMacros > 0 && Math.abs(fromMacros - values.kcal) / values.kcal > 0.25)
+      return NextResponse.json({ error: `These numbers don't add up: protein ${values.protein} g, carbs ${values.carbs} g and fat ${values.fat} g make about ${Math.round(fromMacros)} kcal, not ${values.kcal}. Please check them.` }, { status: 400 });
+    if (per100 && (values.kcal > 900 || values.protein + values.carbs + values.fat > 100))
+      return NextResponse.json({ error: "Per 100 g, a food can't have more than 900 kcal or more than 100 g of protein, carbs and fat together. Please check the numbers." }, { status: 400 });
+  }
   switch (b?.action) {
     case "edit": {
       if (!id) return NextResponse.json({ error: "Missing food." }, { status: 400 });

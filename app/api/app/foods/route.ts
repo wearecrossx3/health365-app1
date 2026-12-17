@@ -19,7 +19,7 @@ export async function GET(req: NextRequest) {
         version: db.version,
         source: db.source,
         // [id, name, aliases, group, kcal, protein, carbs, fat, fibre, per, serving]
-        rows: [...db.dishes, ...db.foods].map((f) => [f.id, f.name, f.aliases || "", f.group, f.kcal, f.protein, f.carbs, f.fat, f.fibre, f.per, f.serving || ""]),
+        rows: [...db.dishes, ...db.foods].map((f) => [f.id, f.name, f.aliases || "", f.group, f.kcal, f.protein, f.carbs, f.fat, f.fibre, f.per, f.serving || "", f.servingG || 0]),
       }
     : db;
   return NextResponse.json(body, { headers: { ...CORS_HEADERS, "Cache-Control": "public, max-age=600" } });

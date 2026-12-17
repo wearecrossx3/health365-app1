@@ -10,9 +10,9 @@ import { openPrint, sharePlanText } from "@/lib/planPrint";
 
 // _b = per-unit values from the food database, kept only while editing so a
 // new portion ("150 g", "2 medium") re-works the calories. Removed on send.
-interface Base { kcal: number; protein: number; per: "100g" | "serving"; serving: string }
+interface Base { kcal: number; protein: number; per: "100g" | "serving"; serving: string; servingG?: number }
 interface Item { name: string; portion: string; kcal: number; protein: number; _b?: Base }
-type FoodRow = [string, string, string, string, number, number, number, number, number, string, string];
+type FoodRow = [string, string, string, string, number, number, number, number, number, string, string, number?];
 export interface ClientInfo { kg?: number; goal?: string; diet?: string; conditions?: string[]; allergens?: string[]; kcal?: number; basis?: string; notes?: string }
 interface Meal { slot: string; label: string; time: string; title: string; items: Item[]; kcal: number; protein: number; carbs: number; fat: number; fibre: number; alt: string }
 interface Day { day: number; label: string; meals: Meal[]; kcal: number; protein: number }
@@ -35,15 +35,52 @@ const chip = (on: boolean) => ({
 // `portal` = Dietitian portal mode: its own generate/assign endpoints, and the
 // plan is always signed with the dietitian's own name (set on the server).
 // Work out kcal/protein for a typed portion from the food's base values.
+// Always the same answer for the same food and portion. Understands "50 g", "200 ml", "¾ katori",
+// "1 1/2 roti", "2 pieces", "1 cup"; grams of a per-serving food use the serving's weight.
+// Returns null when it can't tell (the kcal is then left as it is, for the dietitian to type).
+const FRAC: Record<string, number> = { "½": 0.5, "¼": 0.25, "¾": 0.75, "⅓": 1 / 3, "⅔": 2 / 3, "⅛": 0.125 };
+function qtyOf(s: string): number | null {
+  const t = s.replace(/(\d)\s*([½¼¾⅓⅔⅛])/g, (_, a, f) => String(Number(a) + FRAC[f])).replace(/[½¼¾⅓⅔⅛]/g, (f) => String(FRAC[f]));
+  const m = t.match(/(\d+(?:\.\d+)?)(?:\s+(\d+)\s*\/\s*(\d+)|\s*\/\s*(\d+))?/);
+  if (!m) return null;
+  let n = Number(m[1]);
+  if (m[2] && m[3]) n += Number(m[2]) / Number(m[3]);
+  else if (m[4]) n = n / Number(m[4]);
+  return n > 0 && isFinite(n) ? n : null;
+}
+// household measures → grams (typical Indian kitchen sizes)
+const UNIT_G: [RegExp, number][] = [
+  [/\b(g|gm|gms|gram|grams)\b|ગ્રામ|ग्राम/i, 1], [/\b(ml)\b|મિલી|मिली/i, 1], [/\b(kg)\b/i, 1000], [/\b(l|litre|liter)\b/i, 1000],
+  [/small bowl/i, 120], [/\b(katori|katoris|vati|vatki)\b|વાટકી|कटोरी/i, 150], [/\b(bowl|bowls)\b|બાઉલ/i, 250],
+  [/\b(cup|cups)\b|કપ|कप/i, 200], [/\b(glass|glasses)\b|ગ્લાસ|गिलास/i, 250],
+  [/\b(tbsp|tablespoons?)\b|ચમચો/i, 15], [/\b(tsp|teaspoons?)\b|ચમચી|चम्मच/i, 5],
+];
+const unitWord = (s: string) => (s.toLowerCase().replace(/[\d.\s½¼¾⅓⅔⅛/()]+/g, " ").trim().split(" ")[0] || "").replace(/(es|s)$/, "");
+function gramsOf(portion: string, q: number): number | null {
+  for (const [re, g] of UNIT_G) if (re.test(portion)) return q * g;
+  return null;
+}
 function scale(b: Base, portion: string): { kcal: number; protein: number } | null {
-  const n = parseFloat((portion.match(/(\d+(?:\.\d+)?)/) || [])[1] || "");
-  if (!n) return null;
+  const q = qtyOf(portion);
+  if (!q) return null;
+  const out = (factor: number) => ({ kcal: Math.round(b.kcal * factor), protein: Math.round(b.protein * factor * 10) / 10 });
   if (b.per === "100g") {
-    if (!/\b(g|gm|gram|grams|ml)\b/i.test(portion)) return null;
-    return { kcal: Math.round((b.kcal * n) / 100), protein: Math.round((b.protein * n) / 10) / 10 };
+    const g = gramsOf(portion, q);
+    return g ? out(g / 100) : null;
   }
-  // per serving: "2 medium", "1.5 katori", "½" not handled
-  return { kcal: Math.round(b.kcal * n), protein: Math.round(b.protein * n * 10) / 10 };
+  // per serving, e.g. "1 katori", "2 pieces", "50 g"
+  const sq = qtyOf(b.serving) || 1;
+  const sg = b.servingG || gramsOf(b.serving, sq) || 0; // grams in one serving
+  const g = gramsOf(portion, q);
+  if (g !== null) {
+    // same kind of measure as the serving (e.g. both katori) → compare counts; else compare grams
+    if (unitWord(portion) && unitWord(portion) === unitWord(b.serving)) return out(q / sq);
+    return sg ? out(g / sg) : null;
+  }
+  const w = unitWord(portion);
+  if (!w && gramsOf(b.serving, 1) === 1) return null; // "5" for a food measured in grams: unclear
+  if (!w || w === unitWord(b.serving) || /^(piece|pc|no|nos|serving|medium|roti|thepla|egg|slice)$/.test(w)) return out(q / sq);
+  return null;
 }
 const clean = (p: Plan): Plan => ({ ...p, tips: (p.tips || []).map((t) => t.trim()).filter(Boolean), days: p.days.map((d) => ({ ...d, meals: d.meals.map((m) => ({ ...m, items: m.items.map(({ _b, ...it }) => it) })) })) }); // eslint-disable-line @typescript-eslint/no-unused-vars
 
@@ -204,7 +241,7 @@ export default function PlanBuilder({ fixedUser, onAssigned, portal, initialPlan
   }
   function pickFood(di: number, mi: number, ii: number, f: FoodRow) {
     const per = f[9] === "serving" ? "serving" : "100g";
-    const b: Base = { kcal: f[4], protein: f[5], per, serving: f[10] };
+    const b: Base = { kcal: f[4], protein: f[5], per, serving: f[10], servingG: f[11] || undefined };
     const useLoc = !!locNames && locNames.lang === (plan?.lang || planLang) && !!loc(f);
     const sv = per === "serving" ? f[10] || "1 serving" : "100 g";
     editItem(di, mi, ii, { name: useLoc ? loc(f) : f[1], portion: useLoc && per === "serving" ? locNames!.servings[f[10]] || sv : sv, kcal: Math.round(f[4]), protein: Math.round(f[5] * 10) / 10, _b: b });
@@ -404,6 +441,7 @@ export default function PlanBuilder({ fixedUser, onAssigned, portal, initialPlan
                   <button type="button" title="Remove" onClick={() => removeItem(openDay, mi, ii)} style={{ background: "none", border: "none", color: "var(--terracotta)", cursor: "pointer" }}>✕</button>
                 </div>
                 {warn(it.name).length > 0 && <p style={{ fontSize: ".76rem", fontWeight: 600, color: "#B4442A", margin: "-2px 0 8px" }}>⚠️ {warn(it.name).map((w) => w.text).join(" · ")}</p>}
+                {Number(it.kcal) > 1200 && <p style={{ fontSize: ".76rem", fontWeight: 700, color: "#B4442A", margin: "-2px 0 8px" }}>⚠️ {it.kcal} kcal is too high for one item. Check the portion (e.g. &quot;50 g&quot;, &quot;1 katori&quot;) or type the calories.</p>}
                 </div>
               ))}
               <button type="button" onClick={() => addItem(openDay, mi)} style={{ background: "none", border: "none", color: "#287379", fontWeight: 700, fontSize: ".8rem", cursor: "pointer", padding: 0 }}>+ Add item</button>

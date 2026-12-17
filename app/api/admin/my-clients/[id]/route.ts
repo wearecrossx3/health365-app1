@@ -8,6 +8,7 @@ import { suggestFromConsultation } from "@/lib/planSuggest";
 import { listUserPlans, saveUserPlans, AssignedPlan } from "@/lib/plans";
 import { weightLog } from "@/lib/appBackup";
 import { sendNotifyToClient } from "@/lib/consultClientNotify";
+import { implausiblePlan } from "@/lib/planCheck";
 
 export const dynamic = "force-dynamic";
 
@@ -82,6 +83,7 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
     const dayK = (d: { kcal?: number }) => Number(d?.kcal) || 0;
     if (!Number(p.targetKcal) && days.length) p.targetKcal = Math.round(days.reduce((s2: number, d: { kcal?: number }) => s2 + dayK(d), 0) / days.length);
     if (!days.length) return NextResponse.json({ error: "The plan has no meals." }, { status: 400 });
+    { const bad = implausiblePlan(days); if (bad) return NextResponse.json({ error: bad }, { status: 400 }); }
     const now = new Date().toISOString();
     const plan: AssignedPlan = {
       id: crypto.randomUUID().slice(0, 10), userId: user.id,

@@ -14,6 +14,7 @@ import { sentTo, logSent } from "@/lib/sentLog";
 import { purgeBooking } from "@/lib/purgeBooking";
 import { stateKey } from "@/lib/appBackup";
 import type { Appointment, User } from "@/lib/kv";
+import { implausiblePlan } from "@/lib/planCheck";
 
 // Everything that has happened with one client, in order — for the
 // "Client journey" card in Admin › Users.
@@ -227,6 +228,7 @@ export async function POST(req: NextRequest) {
       return { day: i + 1, label: txt(d.label, 20) || `Day ${i + 1}`, meals, ...t };
     });
     if (!days.length || !days.some((d) => d.meals.length)) return NextResponse.json({ error: "The plan has no meals." }, { status: 400 });
+    { const bad = implausiblePlan(days); if (bad) return NextResponse.json({ error: bad }, { status: 400 }); }
     const plan: AssignedPlan = {
       id: crypto.randomUUID().slice(0, 10),
       userId,
