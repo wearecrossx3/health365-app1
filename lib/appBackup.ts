@@ -93,3 +93,32 @@ export async function weightLog(userId: string): Promise<{ d: string; kg: number
     .sort((a, b) => (a.d < b.d ? -1 : 1))
     .slice(-60);
 }
+
+// The body details the client last saved in the app (weight, height, age, sex,
+// activity, goal, conditions). Used so the dietitian's calorie target follows
+// the client's latest weight instead of the weight on the original form.
+export interface AppBody { kg: number; cm: number; age: number; male: boolean | null; activity: string; goal: string; conditions: string[] }
+export async function appBody(userId: string): Promise<AppBody | null> {
+  const s = await getJSON<SavedState>(stateKey(userId)).catch(() => null);
+  const st = s?.state as Record<string, unknown> | undefined;
+  if (!st) return null;
+  const kg = Number(st.kg) || 0;
+  const inch = Number(st.inch) || 0;
+  const cm = Number(st.cm) || (inch ? Math.round(inch * 2.54) : 0);
+  let age = 0;
+  const dob = st.dob as { y?: number; m?: number; d?: number } | undefined;
+  if (dob && Number(dob.y) > 1900) {
+    const n = new Date(Date.now() + 5.5 * 3600e3);
+    age = n.getUTCFullYear() - Number(dob.y);
+    const m = Number(dob.m) || 0, d = Number(dob.d) || 1; // m is 0-based, like the app
+    if (n.getUTCMonth() < m || (n.getUTCMonth() === m && n.getUTCDate() < d)) age--;
+  }
+  const sx = String(st.sex || "");
+  return {
+    kg, cm, age,
+    male: /^m/i.test(sx) ? true : /^f/i.test(sx) ? false : null,
+    activity: String(st.activity || ""),
+    goal: String(st.goal || ""),
+    conditions: Array.isArray(st.conds) ? (st.conds as unknown[]).map(String) : [],
+  };
+}

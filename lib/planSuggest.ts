@@ -1,4 +1,5 @@
 import type { Consultation } from "./kv";
+import type { AppBody } from "./appBackup";
 import { dailyTarget, type Goal } from "./kcalTarget";
 
 // Starting values for a dietitian's plan, from the client's consultation form:
@@ -30,4 +31,53 @@ export function suggestFromConsultation(c: Consultation | undefined | null): Pla
     basis = `${kg} kg · ${cm} cm · ${age} yrs · ${male ? "Male" : "Female"} · ${act[2]} · BMI ${t.bmi}${t.note ? " · " + t.note : ""}`;
   }
   return { goal, diet, conditions, kcal, basis };
+}
+
+// Weight change since the plan was first worked out, and the target at each weight.
+export interface WeightProgress { startKg: number; startAt: string; nowKg: number; nowAt: string; startKcal: number; nowKcal: number }
+
+const APP_ACT: Record<string, [number, string]> = { sedentary: [1.2, "Sedentary"], light: [1.375, "Lightly active"], active: [1.55, "Active"], high: [1.725, "Very active"] };
+
+// Same as suggestFromConsultation, but the calorie target uses the client's
+// LATEST weight (from their weight log in the app), and their current app
+// details where the form is missing something. Also says how the weight moved.
+export function suggestCurrent(
+  c: Consultation | undefined | null,
+  body: AppBody | null,
+  weights: { d: string; kg: number }[],
+): { suggest: PlanSuggest | null; progress: WeightProgress | null } {
+  const base = suggestFromConsultation(c);
+  const r = ((c && c.raw) || {}) as Record<string, unknown>;
+  const formKg = num(r.weight ?? r.weightKg);
+  const last = weights.length ? weights[weights.length - 1] : null;
+  const nowKg = last?.kg || body?.kg || formKg;
+  const cm = num(r.height ?? r.heightCm) || body?.cm || 0;
+  const age = num(r.age) || body?.age || 0;
+  const sexRaw = String(r.gender || r.sex || "");
+  const male = sexRaw ? /^m/i.test(sexRaw) : !!body?.male;
+  const formAct = ACT.find(([re]) => re.test(String(r.activity || "")));
+  const appAct = body?.activity ? APP_ACT[body.activity] : undefined;
+  const act: [number, string] = formAct ? [formAct[1], formAct[2]] : appAct || [1.2, "Sedentary"];
+  const goal = (base?.goal || (/lose|gain|maintain|better|condition/.test(body?.goal || "") ? body!.goal : "better")) as Goal;
+  const conditions = base?.conditions?.length ? base.conditions : (body?.conditions || []).slice(0, 4);
+  const ok = (kg: number) => kg >= 25 && kg <= 250 && cm >= 100 && cm <= 230 && age >= 10 && age <= 100;
+  if (!ok(nowKg)) return { suggest: base, progress: null };
+
+  const t = dailyTarget({ kg: nowKg, cm, age, male, activity: act[0], goal, conditions });
+  const suggest: PlanSuggest = {
+    goal: base?.goal || goal,
+    diet: base?.diet || "veg",
+    conditions,
+    kcal: t.kcal,
+    basis: `${nowKg} kg${last ? ` (latest, ${last.d.slice(0, 10)})` : ""} · ${cm} cm · ${age} yrs · ${male ? "Male" : "Female"} · ${act[1]} · BMI ${t.bmi}${t.note ? " · " + t.note : ""}`,
+  };
+  // Starting point: the weight on the consultation form, else the first weight logged.
+  const startKg = formKg || weights[0]?.kg || 0;
+  const startAt = formKg ? String(c?.createdAt || "").slice(0, 10) : weights[0]?.d.slice(0, 10) || "";
+  let progress: WeightProgress | null = null;
+  if (ok(startKg) && last && Math.abs(startKg - nowKg) >= 0.1) {
+    const s0 = dailyTarget({ kg: startKg, cm, age, male, activity: act[0], goal, conditions });
+    progress = { startKg, startAt, nowKg, nowAt: last.d.slice(0, 10), startKcal: s0.kcal, nowKcal: t.kcal };
+  }
+  return { suggest, progress };
 }

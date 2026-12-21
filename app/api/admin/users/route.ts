@@ -5,9 +5,9 @@ import { listAllUsers, getUserById, getConsultationsForUser, getAppointmentsForU
 import { getAdminEmails } from "@/lib/email";
 import { sendWhatsAppTemplate } from "@/lib/whatsapp";
 import { getEntitlement, saveEntitlement, listUserPlans, saveUserPlans, AssignedPlan, sevenDayAccess } from "@/lib/plans";
-import { listBackups, restoreBackup, weightLog } from "@/lib/appBackup";
+import { listBackups, restoreBackup, weightLog, appBody } from "@/lib/appBackup";
 import type { PlanDay, PlanMeal } from "@/lib/planGenerator";
-import { suggestFromConsultation } from "@/lib/planSuggest";
+import { suggestCurrent } from "@/lib/planSuggest";
 import { getMeta, listMessages, chatOpen, isPaid, planAllowed, addMessage } from "@/lib/consultChat";
 import { getRating, wasAsked } from "@/lib/ratings";
 import { sentTo, logSent } from "@/lib/sentLog";
@@ -87,7 +87,9 @@ export async function GET(req: NextRequest) {
       listBackups(id).catch(() => ({ current: null, older: [] })),
     ]);
     const latest = [...consultations].sort((x, y) => Date.parse(y.createdAt) - Date.parse(x.createdAt))[0];
-    const sug = suggestFromConsultation(latest);
+    const [wts, body] = await Promise.all([weightLog(id).catch(() => []), appBody(id).catch(() => null)]);
+    // Calories follow the client's latest logged weight, not just the weight on the form.
+    const { suggest: sug, progress } = suggestCurrent(latest, body, wts);
     // What the plan maker should keep in mind: from the user's latest consultation form.
     const client = latest ? {
       goal: sug?.goal, diet: sug?.diet, kcal: sug?.kcal || 0, basis: sug?.basis || "",
@@ -96,7 +98,7 @@ export async function GET(req: NextRequest) {
     } : null;
     return NextResponse.json({
       user: { id: user.id, name: user.name, email: user.email, createdAt: user.createdAt, ...(await bestPhone(user, consultations)) },
-      ent, access: sevenDayAccess(ent), plans, consultations, appointments, backup, suggest: sug, client, weights: await weightLog(id).catch(() => []),
+      ent, access: sevenDayAccess(ent), plans, consultations, appointments, backup, suggest: sug, client, weights: wts, progress,
       journey: await journey(user, appointments).catch((e) => { console.error("journey failed", e); return null; }),
     });
   }

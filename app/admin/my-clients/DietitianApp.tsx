@@ -20,7 +20,10 @@ type Detail = {
   plans: { id: string; title: string; at: string; active: boolean; targetKcal: number; plan: Plan }[];
   messages: Msg[];
   weights?: WeightPoint[];
+  suggest?: { kcal: number; basis: string } | null;
+  progress?: Progress | null;
 };
+type Progress = { startKg: number; startAt: string; nowKg: number; nowAt: string; startKcal: number; nowKcal: number };
 type View = { kind: "chat" | "client" | "plan"; id: string; copy?: Plan | null; editId?: string } | null;
 
 const COLORS = ["#F6961D", "#9997C9", "#4EAA67", "#287379", "#E5394F", "#C27A12"];
@@ -319,6 +322,19 @@ function Chat({ id, row, me, onBack, onOpen }: { id: string; row?: Row; me: stri
         {!p && <span className="dta-sub" style={{ margin: 0, fontSize: 12.5 }}>No form yet — ask in chat</span>}
         <span className="dta-more">Details ›</span>
       </button>
+      {d?.progress && (() => {
+        // New weight logged since the current plan was sent (or no plan yet): flag it.
+        const pr = d.progress, act = d.plans.find((x) => x.active);
+        if (act && pr.nowAt <= act.at.slice(0, 10)) return null;
+        const diff = Math.round((pr.nowKg - pr.startKg) * 10) / 10;
+        return (
+          <button onClick={() => onOpen("client")} style={{ display: "flex", alignItems: "center", gap: 10, margin: "0 14px 8px", padding: "10px 14px", borderRadius: 14, border: "1px solid #BFDCD5", background: "#F2F8F6", textAlign: "left", font: "inherit", fontSize: 13.5, cursor: "pointer" }}>
+            <span style={{ fontSize: 20 }}>⚖️</span>
+            <span style={{ flex: 1 }}><b>New weight: {pr.nowKg} kg</b> ({diff > 0 ? "+" : ""}{diff} kg) · new target ≈ {pr.nowKcal.toLocaleString("en-IN")} kcal</span>
+            <span style={{ color: "var(--g)", fontWeight: 700 }}>Review ›</span>
+          </button>
+        );
+      })()}
       <div className="dta-msgs">
         {!d ? <p className="dta-empty">Loading…</p> : d.messages.length === 0 ? <p className="dta-empty">No messages yet. Say hello 👋</p> :
           d.messages.map((m) => {
@@ -416,6 +432,7 @@ function Client({ id, onBack, onChat, onPlan }: { id: string; onBack: () => void
         <textarea className="dta-notes" rows={4} maxLength={2000} value={notes} placeholder="Only you and the Health365 team see these." onChange={(e) => { setNotes(e.target.value); setSaved(""); }} />
         <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 8 }}><button className="dta-soft" onClick={async () => { await post({ action: "note", note: notes }); setSaved("Saved ✓"); }}>Save notes</button><span style={{ color: "var(--g)", fontSize: 13, fontWeight: 600 }}>{saved}</span></div>
       </div>
+      {d.progress && <WeightUpdate pr={d.progress} active={d.plans.find((x) => x.active)} canPlan={d.thread.planOk !== false} onPlan={onPlan} />}
       <div className="dta-card"><h3>Weight progress</h3><WeightChart points={d.weights || []} /></div>
       <div className="dta-card"><h3>Plans sent</h3>
         {d.plans.length === 0 ? <p className="dta-sub" style={{ margin: 0 }}>No plans sent yet.</p> : d.plans.map((pl) => (
@@ -424,6 +441,37 @@ function Client({ id, onBack, onChat, onPlan }: { id: string; onBack: () => void
       </div>
       {d.thread.planOk === false ? <p className="dta-closed">🔒 Custom diet plans open only after the client pays for the consultation. Health365 will unlock it once the payment is confirmed.</p> : <button className="dta-cta" onClick={() => onPlan(null)}>📋 Make a new plan</button>}
       <p className="dta-priv">Phone and email stay private with Health365</p>
+    </div>
+  );
+}
+
+// The client logged a new weight in the app: show the change and the calorie
+// target for the new weight, and offer to update the plan that is running now.
+function WeightUpdate({ pr, active, canPlan, onPlan }: { pr: Progress; active?: { id: string; targetKcal: number; plan: Plan }; canPlan: boolean; onPlan: (copy: Plan | null, editId?: string) => void }) {
+  const diff = Math.round((pr.nowKg - pr.startKg) * 10) / 10;
+  const down = diff < 0;
+  const planK = active?.targetKcal || active?.plan.targetKcal || 0;
+  const off = planK > 0 && Math.abs(planK - pr.nowKcal) >= 50;
+  const k = (n: number) => n.toLocaleString("en-IN");
+  return (
+    <div className="dta-card" style={{ border: "1.5px solid #BFDCD5", background: "#F2F8F6" }}>
+      <h3>⚖️ Weight update</h3>
+      <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", fontSize: 15 }}>
+        <span>Start <b>{pr.startKg} kg</b>{pr.startAt ? <small style={{ color: "var(--mute)" }}> · {fmtDate(pr.startAt)}</small> : null}</span>
+        <span style={{ color: "var(--mute)" }}>→</span>
+        <span>Now <b>{pr.nowKg} kg</b><small style={{ color: "var(--mute)" }}> · {fmtDate(pr.nowAt)}</small></span>
+        <span style={{ marginLeft: "auto", padding: "4px 12px", borderRadius: 999, fontWeight: 800, fontSize: 14, background: down ? "#DDF3E4" : "#FBE9E5", color: down ? "#1F7A45" : "#A5371F" }}>{diff > 0 ? "+" : ""}{diff} kg</span>
+      </div>
+      <p className="dta-sub" style={{ margin: "10px 0 0" }}>
+        Daily target for the new weight: <b style={{ color: "var(--ink)" }}>{k(pr.nowKcal)} kcal</b>
+        {pr.startKcal !== pr.nowKcal ? <> (was {k(pr.startKcal)} kcal at {pr.startKg} kg)</> : " (same as before)"}
+      </p>
+      {active && (off ? (
+        <div style={{ marginTop: 12, padding: "10px 12px", borderRadius: 12, background: "#FFF6E5", border: "1px solid #F2D49B", fontSize: 14 }}>
+          <b>Current plan is {k(planK)} kcal/day.</b> With the new weight it should be about {k(pr.nowKcal)} kcal.
+          {canPlan && <div style={{ marginTop: 10 }}><button className="dta-soft" onClick={() => onPlan({ ...active.plan, targetKcal: pr.nowKcal }, active.id)}>Update plan to {k(pr.nowKcal)} kcal ›</button></div>}
+        </div>
+      ) : planK > 0 ? <p style={{ margin: "10px 0 0", fontSize: 13.5, fontWeight: 600, color: "#1F7A45" }}>✓ The current plan ({k(planK)} kcal) already fits the new weight.</p> : null)}
     </div>
   );
 }

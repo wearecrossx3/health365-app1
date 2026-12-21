@@ -341,9 +341,9 @@ export default function PlanBuilder({ fixedUser, onAssigned, portal, initialPlan
         </div>
         <div className="admin-grid-2" style={{ gap: 16 }}>
           <div className="field" style={{ marginBottom: 0 }}>
-            <label>Calories per day <span style={{ fontWeight: 400, color: "var(--ink-soft)" }}>— {initialInput?.kcal ? "worked out from the client's form" : "empty = based on goal"}</span></label>
+            <label>Calories per day <span style={{ fontWeight: 400, color: "var(--ink-soft)" }}>— {initialInput?.kcal ? "worked out from the client's latest details" : "empty = based on goal"}</span></label>
             <input type="number" min={1100} max={3200} step={50} value={kcal} onChange={(e) => setKcal(e.target.value)} placeholder={goal === "lose" ? "1400" : goal === "gain" ? "2300" : "1800"} />
-            {initialInput?.basis && <p style={{ fontSize: ".78rem", color: "var(--ink-soft)", marginTop: 4 }}>From the form: {initialInput.basis}. Change it if you like.</p>}
+            {initialInput?.basis && <p style={{ fontSize: ".78rem", color: "var(--ink-soft)", marginTop: 4 }}>Worked out from: {initialInput.basis}. Change it if you like.</p>}
           </div>
           <div className="field" style={{ marginBottom: 0 }}>
             <label>Plan length</label>
