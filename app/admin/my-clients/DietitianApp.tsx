@@ -417,6 +417,7 @@ function Client({ id, onBack, onChat, onPlan }: { id: string; onBack: () => void
       <div className="dta-card"><h3>Status</h3>
         <div className="dta-seg">{OUT.map(([k, l]) => <button key={k} className={d.thread.outcome === k ? "on" : ""} onClick={() => { setD({ ...d, thread: { ...d.thread, outcome: k } }); post({ action: "outcome", outcome: k }); }}>{l}</button>)}</div>
       </div>
+      {d.progress && <WeightUpdate pr={d.progress} active={d.plans.find((x) => x.active)} canPlan={d.thread.planOk !== false} onPlan={onPlan} />}
       <div className="dta-card"><h3>From the form</h3>
         {!p ? <p className="dta-sub" style={{ margin: 0 }}>This client hasn&apos;t filled the consultation form yet. Ask your questions in chat.</p> : (
           <div className="dta-kv">
@@ -432,7 +433,6 @@ function Client({ id, onBack, onChat, onPlan }: { id: string; onBack: () => void
         <textarea className="dta-notes" rows={4} maxLength={2000} value={notes} placeholder="Only you and the Health365 team see these." onChange={(e) => { setNotes(e.target.value); setSaved(""); }} />
         <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 8 }}><button className="dta-soft" onClick={async () => { await post({ action: "note", note: notes }); setSaved("Saved ✓"); }}>Save notes</button><span style={{ color: "var(--g)", fontSize: 13, fontWeight: 600 }}>{saved}</span></div>
       </div>
-      {d.progress && <WeightUpdate pr={d.progress} active={d.plans.find((x) => x.active)} canPlan={d.thread.planOk !== false} onPlan={onPlan} />}
       <div className="dta-card"><h3>Weight progress</h3><WeightChart points={d.weights || []} /></div>
       <div className="dta-card"><h3>Plans sent</h3>
         {d.plans.length === 0 ? <p className="dta-sub" style={{ margin: 0 }}>No plans sent yet.</p> : d.plans.map((pl) => (
