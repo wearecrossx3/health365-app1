@@ -78,7 +78,7 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
     const d = await dietitianInfo(me.dietitianId);
     if (!user || !d.name) return NextResponse.json({ error: "Client not found." }, { status: 404 });
     const p = b.plan || {};
-    const days = (Array.isArray(p.days) ? p.days : []).slice(0, 7);
+    const days = (Array.isArray(p.days) ? p.days : []).slice(0, 10);
     if (JSON.stringify(days).length > 150000) return NextResponse.json({ error: "Plan is too large." }, { status: 400 });
     const dayK = (d: { kcal?: number }) => Number(d?.kcal) || 0;
     if (!Number(p.targetKcal) && days.length) p.targetKcal = Math.round(days.reduce((s2: number, d: { kcal?: number }) => s2 + dayK(d), 0) / days.length);

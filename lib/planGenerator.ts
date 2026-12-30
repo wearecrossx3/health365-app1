@@ -37,7 +37,7 @@ export interface PlanInput {
   region: Region;
   conditions: Condition[];
   targetKcal?: number;
-  days?: number; // 1 or 7
+  days?: number; // 1, 7 or 10
   seed?: number;
   name?: string;
   avoid?: string[]; // allergies / foods avoided: dairy, gluten, nuts, peanut, egg, soy, shellfish, mushroom, spicy, sour
@@ -232,7 +232,7 @@ const DALS: Record<Region, string[]> = {
   south: ["L08", "L12", "L01", "L03", "L04"],
   mixed: ["L01", "L02", "L03", "L04", "L06", "L07", "L08", "L09", "L10", "L11"],
 };
-const SABZIS = ["S02", "S03", "S04", "S05", "S06", "S07", "S09", "S11", "S12", "S13", "S15", "S18", "S01", "S08", "S10", "S17", "S14"];
+const SABZIS = ["S02", "S03", "S04", "S05", "S06", "S07", "S09", "S11", "S12", "S13", "S15", "S18", "S19", "S01", "S08", "S10", "S20", "S17", "S14"];
 const NONVEG_CURRIES = ["N04", "N07", "N06", "N08", "N10"];
 const EGG_CURRIES = ["N10"];
 
@@ -250,6 +250,7 @@ function breakfastOptions(inp: PlanInput): MealDraft[] {
     mealFrom([item("B13"), item("M01", 0.75)], 0, [0.75, 1, 1.25]),
     mealFrom([item("B11"), item("M11")], 0, [1, 1.5]),
     mealFrom([item("B15"), item("M11")], 0, [1, 1.5, 2]),
+    mealFrom([item("B17"), item("M11")], 0, [1, 1.5]),
     mealFrom([item("B14"), item("X09")], 0, ONE_TWO),
     mealFrom([item("B06"), item("L08", 0.75)], 0, [0.75, 1, 1.5]),
     mealFrom([item("R05"), item("M01", 0.75)], 0, [1, 2, 3]),
@@ -262,8 +263,8 @@ function breakfastOptions(inp: PlanInput): MealDraft[] {
     mealFrom([item("S10", 0.75), item("R01", 2)], 1, [1, 2, 3]),
   ];
   const regionPref: Record<Region, string[]> = {
-    gujarati: ["B09", "B10", "R05", "B01", "B07", "B08", "B02", "B13", "B16", "B11"],
-    north: ["R04", "B16", "B07", "B08", "B01", "B02", "B13", "B15", "B11", "S10"],
+    gujarati: ["B09", "B10", "R05", "B01", "B07", "B08", "B02", "B13", "B16", "B11", "B17"],
+    north: ["R04", "B16", "B07", "B08", "B01", "B02", "B13", "B15", "B17", "B11", "S10"],
     south: ["B03", "B04", "B06", "B14", "B02", "B01", "B11", "B13"],
     mixed: [],
   };
@@ -414,7 +415,7 @@ export function generatePlan(input: PlanInput): GeneratedPlan {
   const inp: PlanInput = {
     ...input,
     conditions: (input.conditions || []).filter((c) => c in COND_LABEL),
-    days: input.days === 1 ? 1 : 7,
+    days: input.days === 1 ? 1 : input.days === 10 ? 10 : 7,
   };
   const target = Math.min(3200, Math.max(1100, Math.round(inp.targetKcal || defaultTarget(inp.goal))));
   const r = rng(inp.seed ?? Math.floor(Math.random() * 1e9));
@@ -538,7 +539,7 @@ export function generatePlan(input: PlanInput): GeneratedPlan {
 
   const condText = inp.conditions.map((c) => COND_LABEL[c]).join(" + ");
   return {
-    title: input.name || `${condText || GOAL_LABEL[inp.goal]} · ${target} kcal ${inp.days === 1 ? "1-day" : "7-day"} plan`,
+    title: input.name || `${condText || GOAL_LABEL[inp.goal]} · ${target} kcal ${inp.days === 1 ? "1-day" : inp.days === 10 ? "10-day" : "7-day"} plan`,
     goal: inp.goal,
     diet: inp.diet,
     region: inp.region,
@@ -561,7 +562,7 @@ export function parsePlanInput(b: Record<string, unknown> | null | undefined): P
     region: pick(b?.region, ["gujarati", "north", "south", "mixed"] as const, "mixed"),
     conditions: conds.filter((c): c is Condition => c in COND_LABEL).slice(0, 4),
     targetKcal: Number(b?.targetKcal) || undefined,
-    days: Number(b?.days) === 1 ? 1 : 7,
+    days: Number(b?.days) === 1 ? 1 : Number(b?.days) === 10 ? 10 : 7,
     seed: Number.isFinite(Number(b?.seed)) && b?.seed !== undefined && b?.seed !== "" ? Number(b?.seed) : undefined,
     name: typeof b?.name === "string" ? b.name.trim().slice(0, 80) : undefined,
     avoid: (Array.isArray(b?.avoid) ? (b!.avoid as unknown[]) : []).map((x) => String(x).toLowerCase()).filter((x) => x in AVOID_CODES).slice(0, 10),

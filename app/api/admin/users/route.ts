@@ -224,7 +224,7 @@ export async function POST(req: NextRequest) {
 
   if (b.action === "assign") {
     const p = b.plan || {};
-    const days: PlanDay[] = (Array.isArray(p.days) ? p.days : []).slice(0, 7).map((d: Record<string, unknown>, i: number) => {
+    const days: PlanDay[] = (Array.isArray(p.days) ? p.days : []).slice(0, 10).map((d: Record<string, unknown>, i: number) => {
       const meals = (Array.isArray(d.meals) ? d.meals : []).slice(0, 8).map(cleanMeal);
       const t = meals.reduce((a: { kcal: number; protein: number; carbs: number; fat: number; fibre: number }, m: PlanMeal) => ({ kcal: a.kcal + m.kcal, protein: a.protein + m.protein, carbs: a.carbs + m.carbs, fat: a.fat + m.fat, fibre: a.fibre + m.fibre }), { kcal: 0, protein: 0, carbs: 0, fat: 0, fibre: 0 });
       return { day: i + 1, label: txt(d.label, 20) || `Day ${i + 1}`, meals, ...t };

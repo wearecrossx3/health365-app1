@@ -176,18 +176,18 @@ export default function PlanBuilder({ fixedUser, onAssigned, portal, initialPlan
   function keepOnlyThisDay() {
     if (!plan) return;
     const dd = plan.days[openDay];
-    setPlan({ ...plan, title: plan.title.replace(/7-day/i, "1-day"), days: [{ ...dd, day: 1 }] }); setOpenDay(0); setEnPlan(null);
+    setPlan({ ...plan, title: plan.title.replace(/\b(7|10)-day/i, "1-day"), days: [{ ...dd, day: 1 }] }); setOpenDay(0); setEnPlan(null);
   }
   function addDay() {
-    if (!plan || plan.days.length >= 7) return;
+    if (!plan || plan.days.length >= 10) return;
     const dd = structuredClone(plan.days[openDay]);
     const n = plan.days.length + 1;
-    setPlan({ ...plan, title: n === 7 ? plan.title.replace(/1-day/i, "7-day") : plan.title, days: [...plan.days, { ...dd, day: n, label: `Day ${n}` }] }); setOpenDay(n - 1); setEnPlan(null);
+    setPlan({ ...plan, title: plan.title.replace(/\b\d+-day/i, `${n}-day`), days: [...plan.days, { ...dd, day: n, label: `Day ${n}` }] }); setOpenDay(n - 1); setEnPlan(null);
   }
   function removeDay() {
     if (!plan || plan.days.length <= 1 || !confirm(`Remove ${plan.days[openDay].label}?`)) return;
     const days = plan.days.filter((_, i) => i !== openDay).map((x, i) => ({ ...x, day: i + 1 }));
-    setPlan({ ...plan, title: days.length === 1 ? plan.title.replace(/7-day/i, "1-day") : plan.title, days }); setOpenDay(Math.max(0, openDay - 1)); setEnPlan(null);
+    setPlan({ ...plan, title: plan.title.replace(/\b\d+-day/i, `${days.length}-day`), days }); setOpenDay(Math.max(0, openDay - 1)); setEnPlan(null);
   }
   const [startsOn, setStartsOn] = useState("");
   const [signedAs, setSignedAs] = useState("Dt. Astha Jadeja");
@@ -349,6 +349,7 @@ export default function PlanBuilder({ fixedUser, onAssigned, portal, initialPlan
             <label>Plan length</label>
             <div style={{ display: "flex", gap: 8 }}>
               <button type="button" style={chip(days === 7)} onClick={() => setDays(7)}>7 days</button>
+              <button type="button" style={chip(days === 10)} onClick={() => setDays(10)}>10 days</button>
               <button type="button" style={chip(days === 1)} onClick={() => setDays(1)}>1 day</button>
             </div>
           </div>
@@ -387,7 +388,7 @@ export default function PlanBuilder({ fixedUser, onAssigned, portal, initialPlan
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", fontSize: ".8rem" }}>
             <b>{plan.days.length === 1 ? "1-day plan" : `${plan.days.length}-day plan`}</b>
             {plan.days.length > 1 && <button type="button" style={chip(false)} onClick={keepOnlyThisDay}>Make it a 1-day plan (keep {plan.days[openDay].label})</button>}
-            {plan.days.length < 7 && <button type="button" style={chip(false)} onClick={addDay}>+ Add a day (copy of {plan.days[openDay].label})</button>}
+            {plan.days.length < 10 && <button type="button" style={chip(false)} onClick={addDay}>+ Add a day (copy of {plan.days[openDay].label})</button>}
             {plan.days.length > 1 && <button type="button" style={{ ...chip(false), color: "#B4442A" }} onClick={removeDay}>Remove {plan.days[openDay].label}</button>}
           </div>
           <div style={{ display: "flex", gap: 6, overflowX: "auto", paddingBottom: 4 }}>
